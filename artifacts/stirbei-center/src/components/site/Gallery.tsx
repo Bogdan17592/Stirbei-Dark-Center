@@ -4,8 +4,8 @@ import { useLang } from '@/lib/i18n';
 import { img } from './Header';
 import { SectionHead } from './Sections';
 
-const files = ['hero.jpg', 'interior-wide.jpg', 'details-wide.jpg', 'exterior.jpg', 'conference.jpg', 'lobby.jpg', 'stairs.jpg'];
-const spans = ['md:col-span-8 aspect-[16/7]', 'md:col-span-4 aspect-[4/5] md:row-span-2', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]'];
+const files = ['hero.jpg', 'interior-wide.jpg', 'details-wide.jpg', 'exterior.jpg', 'conference.jpg', 'lobby.jpg', 'stairs.jpg', 'foyer.jpg', 'atelier.jpg', 'rooftop.jpg', 'entrance.jpg', 'staircase-detail.jpg'];
+const spans = ['md:col-span-8 aspect-[16/7]', 'md:col-span-4 aspect-[4/5] md:row-span-2', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-6 aspect-[4/3]', 'md:col-span-6 aspect-[4/3]'];
 
 export function Gallery() {
   const { t } = useLang();

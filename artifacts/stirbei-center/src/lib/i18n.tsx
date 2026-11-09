@@ -9,6 +9,7 @@ const dict = {
     menu: 'Meniu', close: 'Închide', langLabel: 'Limba', skip: 'Sari la conținut',
     hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Din 1883,', l2: 'ușa e', l3: 'deschisă.', sub: 'O clădire restaurată, cu foaierul original păstrat, pentru întâlnirile care contează.', cta: 'Rezervă o discuție', scroll: 'Derulează' },
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
+    ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
     story: { eyebrow: '01 — Povestea', h: 'Fațada a rămas. Ritmul s-a schimbat.', p: 'Arhitectura din 1883 a fost restaurată, iar foaierul original a fost păstrat. În spatele lui, o scenă contemporană pentru oameni care lucrează, prezintă și decid.', then: 'Atunci', now: 'Acum', thenT: 'Foaier original, 1883', nowT: 'Spații pentru viața profesională de azi' },
     spaces: { eyebrow: '02 — Spații', h: 'Trei încăperi. Un singur caracter.', sqm: 'mp', items: [
       { n: 'Sala principală', d: 'Inima clădirii, pentru prezentări, training și conferințe.' },
@@ -23,7 +24,7 @@ const dict = {
       { n: 'Evenimente private', d: 'Recepții de până la 100 de invitați.' },
       { n: 'Conferințe de presă', d: 'O adresă centrală, ușor de găsit.' },
     ] },
-    gallery: { eyebrow: '05 — Galerie', h: 'Privește înăuntru', open: 'Deschide imaginea', prev: 'Imaginea anterioară', next: 'Imaginea următoare', dialog: 'Galerie foto', of: 'din', alts: ['Fațada Știrbei Center', 'Interior larg', 'Detalii arhitecturale', 'Clădirea văzută din stradă', 'Sală de conferință', 'Lobby', 'Scara'] },
+    gallery: { eyebrow: '05 — Galerie', h: 'Privește înăuntru', open: 'Deschide imaginea', prev: 'Imaginea anterioară', next: 'Imaginea următoare', dialog: 'Galerie foto', of: 'din', alts: ['Fațada Știrbei Center', 'Interior larg', 'Detalii arhitecturale', 'Clădirea văzută din stradă', 'Sală de conferință', 'Lobby', 'Scara', 'Foaier istoric', 'Sală pentru întâlniri', 'Clădirea de sus', 'Intrarea în clădire', 'Detaliu de scară'] },
     contact: { eyebrow: '06 — Contact', h: 'Hai să vorbim despre evenimentul tău.', call: 'Sună', write: 'Scrie', visit: 'Vizitează', directions: 'Indicații de orientare', openMap: 'Deschide în Google Maps', address: 'Strada Știrbei Vodă 104–106, Sector 1, București' },
     footer: { rights: 'Știrbei Center. Clădire din 1883, București.', top: 'Înapoi sus' },
     nf: { h: 'Pagina nu există', back: 'Înapoi acasă' },
@@ -34,6 +35,7 @@ const dict = {
     menu: 'Menu', close: 'Close', langLabel: 'Language', skip: 'Skip to content',
     hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Since 1883,', l2: 'the door', l3: 'stays open.', sub: 'A restored building with its original foyer preserved, for the meetings that matter.', cta: 'Start a conversation', scroll: 'Scroll' },
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
+    ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
     story: { eyebrow: '01 — Story', h: 'The facade stayed. The tempo changed.', p: 'The 1883 architecture has been restored and the original foyer preserved. Behind it, a contemporary stage for people who work, present and decide.', then: 'Then', now: 'Now', thenT: 'Original foyer, 1883', nowT: 'Spaces for today\u2019s professional life' },
     spaces: { eyebrow: '02 — Spaces', h: 'Three rooms. One character.', sqm: 'sqm', items: [
       { n: 'Main room', d: 'The heart of the building, for presentations, training and conferences.' },
@@ -48,7 +50,7 @@ const dict = {
       { n: 'Private events', d: 'Receptions for up to 100 guests.' },
       { n: 'Press conferences', d: 'A central address, easy to find.' },
     ] },
-    gallery: { eyebrow: '05 — Gallery', h: 'Look inside', open: 'Open image', prev: 'Previous image', next: 'Next image', dialog: 'Photo gallery', of: 'of', alts: ['Știrbei Center facade', 'Wide interior', 'Architectural details', 'The building from the street', 'Conference room', 'Lobby', 'Staircase'] },
+    gallery: { eyebrow: '05 — Gallery', h: 'Look inside', open: 'Open image', prev: 'Previous image', next: 'Next image', dialog: 'Photo gallery', of: 'of', alts: ['Știrbei Center facade', 'Wide interior', 'Architectural details', 'The building from the street', 'Conference room', 'Lobby', 'Staircase', 'Historic foyer', 'Meeting room', 'The building from above', 'Building entrance', 'Staircase detail'] },
     contact: { eyebrow: '06 — Contact', h: 'Let\u2019s talk about your event.', call: 'Call', write: 'Write', visit: 'Visit', directions: 'Get directions', openMap: 'Open in Google Maps', address: '104–106 Știrbei Vodă Street, Sector 1, Bucharest' },
     footer: { rights: 'Știrbei Center. Built 1883, Bucharest.', top: 'Back to top' },
     nf: { h: 'Page not found', back: 'Back home' },

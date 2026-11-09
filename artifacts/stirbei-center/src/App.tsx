@@ -2,7 +2,7 @@ import { Route, Switch, Router as WouterRouter, Link } from 'wouter';
 import { LangProvider, useLang } from '@/lib/i18n';
 import { useReveal } from '@/hooks/use-reveal';
 import { Header } from '@/components/site/Header';
-import { Hero, Marquee } from '@/components/site/Hero';
+import { Hero, Marquee, ImageRibbon } from '@/components/site/Hero';
 import { Story, Spaces, Layouts, Events } from '@/components/site/Sections';
 import { Gallery } from '@/components/site/Gallery';
 import { Contact, Footer } from '@/components/site/Contact';
@@ -15,6 +15,7 @@ function Home() {
       <Hero />
       <main id="main">
         <Marquee />
+        <ImageRibbon />
         <Story />
         <Spaces />
         <Layouts />

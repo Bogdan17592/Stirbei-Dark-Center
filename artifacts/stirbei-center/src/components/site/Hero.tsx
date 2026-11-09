@@ -51,14 +51,34 @@ export function Marquee() {
   const { t } = useLang();
   const items = [...t.marquee, ...t.marquee];
   return (
-    <div className="border-y border-stone/10 py-6 overflow-hidden bg-heraldic/20" aria-hidden>
-      <div className="marquee flex w-max gap-12 whitespace-nowrap">
+    <div className="border-y border-stone/10 py-4 overflow-hidden bg-heraldic/20" aria-hidden>
+      <div className="marquee flex w-max gap-8 whitespace-nowrap">
         {[...items, ...items].map((m, i) => (
-          <span key={i} className="flex items-center gap-12 font-serif text-3xl md:text-4xl font-light italic text-stone/80">
-            {m}<span className="w-2 h-2 rotate-45 bg-bronze inline-block" />
+          <span key={i} className="flex items-center gap-8 font-mono text-[10px] md:text-xs tracking-[.18em] uppercase text-stone/65">
+            {m}<span className="w-1.5 h-1.5 rotate-45 bg-bronze inline-block" />
           </span>
         ))}
       </div>
     </div>
+  );
+}
+
+const ribbonPhotos = ['foyer.jpg', 'atelier.jpg', 'rooftop.jpg', 'entrance.jpg', 'staircase-detail.jpg'];
+
+export function ImageRibbon() {
+  const { t } = useLang();
+  return (
+    <section aria-label={t.ribbon.label} className="mx-auto max-w-[1400px] px-5 md:px-10 py-5 md:py-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+        {ribbonPhotos.map((photo, i) => (
+          <figure key={photo} className={`reveal group relative overflow-hidden ${i === 0 ? 'col-span-2 aspect-[16/8] md:col-span-1 md:row-span-2 md:aspect-auto' : i === 3 ? 'col-span-2 aspect-[16/7]' : 'aspect-[4/3]'}`} style={{ ['--d' as string]: `${i * 80}ms` }}>
+            <img src={img(photo)} alt={t.ribbon.captions[i]} loading="lazy" className="grade h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 group-hover:[filter:none]" />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/80 to-transparent px-3 pb-2 pt-8 font-mono text-[9px] tracking-[.16em] uppercase text-stone/75">
+              {t.ribbon.captions[i]}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
   );
 }
