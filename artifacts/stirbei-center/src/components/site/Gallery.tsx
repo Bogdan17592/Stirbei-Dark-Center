@@ -31,7 +31,7 @@ export function Gallery() {
   }, [idx === null, go, close]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <section id="gallery" className="mx-auto max-w-[1400px] px-5 md:px-10 py-28 md:py-40 scroll-mt-16">
+    <section id="gallery" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
       <SectionHead eyebrow={t.gallery.eyebrow} h={t.gallery.h} />
       <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
         {files.map((f, i) => (

@@ -22,16 +22,16 @@ export function Hero() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,hsl(var(--heraldic)/.45),transparent_60%)] mix-blend-multiply" />
       <div aria-hidden className="absolute right-[-2vw] top-[12vh] font-serif outline-type text-[34vw] md:text-[26vw] leading-none select-none rise" style={{ ['--d' as string]: '300ms' }}>1883</div>
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-16 md:pb-24">
-        <p className="eyebrow mb-8 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
-        <h1 key={t.hero.l1} className="font-serif font-light text-[15vw] md:text-[9vw] leading-[.88] tracking-[-.03em]">
+      <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-14 md:pb-16">
+        <p className="eyebrow mb-6 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
+        <h1 key={t.hero.l1} className="font-serif font-light text-[11vw] md:text-[6vw] leading-[.9] tracking-[-.03em]">
           {lines.map((l, i) => (
             <span key={i} className="block overflow-hidden pb-[.06em]">
               <span className={`block rise ${i === 2 ? 'italic text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 140}ms` }}>{l}</span>
             </span>
           ))}
         </h1>
-        <div className="mt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <p className="max-w-md text-stone/75 text-lg font-light rise" style={{ ['--d' as string]: '700ms' }}>{t.hero.sub}</p>
           <div className="flex items-center gap-8 rise" style={{ ['--d' as string]: '850ms' }}>
             <a href="#contact" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-medium tracking-wide hover:bg-stone transition-colors" data-testid="button-hero-cta">

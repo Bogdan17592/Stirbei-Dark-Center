@@ -15,10 +15,10 @@ export function Contact() {
     <section id="contact" className="relative overflow-hidden scroll-mt-16">
       <img src={img('exterior.jpg')} alt="" className="grade absolute inset-0 w-full h-full object-cover opacity-25" />
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
-      <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 py-28 md:py-40">
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28">
         <p className="eyebrow reveal">{t.contact.eyebrow}</p>
         <h2 className="reveal font-serif font-light text-5xl md:text-8xl leading-[.95] tracking-tight mt-6 max-w-5xl" style={{ ['--d' as string]: '120ms' }}>{t.contact.h}</h2>
-        <div className="mt-16 md:mt-24 border-t border-stone/15">
+        <div className="mt-10 md:mt-14 border-t border-stone/15">
           {rows.map((r, i) => (
             <a key={r.id} href={r.href} {...(r.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} data-testid={`link-contact-${r.id}`}
               className="reveal group grid grid-cols-12 items-center gap-4 py-7 md:py-9 border-b border-stone/15 hover:bg-heraldic/20 transition-colors px-2" style={{ ['--d' as string]: `${i * 100}ms` }}>

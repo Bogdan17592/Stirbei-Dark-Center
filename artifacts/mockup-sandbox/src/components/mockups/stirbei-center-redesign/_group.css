@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Outfit:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap');
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-bronze: hsl(var(--bronze));
+  --color-heraldic: hsl(var(--heraldic));
+  --color-stone: hsl(var(--stone));
+  --font-sans: 'Outfit', system-ui, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+}
+
+.stirbei-mockup {
+  --background: 224 36% 6%;
+  --foreground: 38 28% 87%;
+  --card: 224 32% 9%;
+  --bronze: 34 44% 57%;
+  --heraldic: 220 58% 30%;
+  --stone: 38 28% 87%;
+  min-height: 100vh;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.stirbei-mockup .eyebrow { font-family: 'Spline Sans Mono', monospace; font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: hsl(var(--bronze)); }
+.stirbei-mockup .outline-type { color: transparent; -webkit-text-stroke: 1px hsl(var(--bronze) / .55); }
+.stirbei-mockup .grade { filter: saturate(.55) contrast(1.08) brightness(.8) sepia(.18); }
+.stirbei-mockup .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.stirbei-mockup .reveal.in { opacity: 1; transform: none; }
+.stirbei-mockup .mask-reveal { clip-path: inset(0 0 100% 0); transition: clip-path 1.4s cubic-bezier(.7,0,.2,1); transition-delay: var(--d, 0ms); }
+.stirbei-mockup .mask-reveal.in { clip-path: inset(0 0 0 0); }
+@keyframes stirbei-rise { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: none; } }
+.stirbei-mockup .rise { animation: stirbei-rise 1.2s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes stirbei-kenburns { from { transform: scale(1.14); } to { transform: scale(1); } }
+.stirbei-mockup .kenburns { animation: stirbei-kenburns 9s cubic-bezier(.2,.6,.2,1) both; }
+@keyframes stirbei-marquee { to { transform: translateX(-50%); } }
+.stirbei-mockup .marquee { animation: stirbei-marquee 38s linear infinite; }
+.stirbei-mockup .fadein { animation: fadein .35s ease both; }
+.stirbei-mockup .link-line { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
+.stirbei-mockup .link-line:hover { background-size: 100% 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .stirbei-mockup .reveal, .stirbei-mockup .mask-reveal { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+  .stirbei-mockup .rise, .stirbei-mockup .kenburns, .stirbei-mockup .marquee, .stirbei-mockup .fadein { animation: none !important; }
+}
