@@ -1,0 +1,64 @@
+import { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { useLang } from '@/lib/i18n';
+import { img } from './Header';
+
+export function Hero() {
+  const { t } = useLang();
+  const bg = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const on = () => { if (bg.current) bg.current.style.transform = `translate3d(0, ${window.scrollY * 0.25}px, 0)`; };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const lines = [t.hero.l1, t.hero.l2, t.hero.l3];
+  return (
+    <section id="top" className="relative min-h-[100dvh] overflow-hidden flex flex-col justify-end">
+      <div ref={bg} className="absolute inset-0 will-change-transform">
+        <img src={img('hero.jpg')} alt="" className="kenburns grade w-full h-full object-cover object-[30%_center]" />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/30" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,hsl(var(--heraldic)/.45),transparent_60%)] mix-blend-multiply" />
+      <div aria-hidden className="absolute right-[-2vw] top-[12vh] font-serif outline-type text-[34vw] md:text-[26vw] leading-none select-none rise" style={{ ['--d' as string]: '300ms' }}>1883</div>
+
+      <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-16 md:pb-24">
+        <p className="eyebrow mb-8 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
+        <h1 key={t.hero.l1} className="font-serif font-light text-[15vw] md:text-[9vw] leading-[.88] tracking-[-.03em]">
+          {lines.map((l, i) => (
+            <span key={i} className="block overflow-hidden pb-[.06em]">
+              <span className={`block rise ${i === 2 ? 'italic text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 140}ms` }}>{l}</span>
+            </span>
+          ))}
+        </h1>
+        <div className="mt-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <p className="max-w-md text-stone/75 text-lg font-light rise" style={{ ['--d' as string]: '700ms' }}>{t.hero.sub}</p>
+          <div className="flex items-center gap-8 rise" style={{ ['--d' as string]: '850ms' }}>
+            <a href="#contact" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-medium tracking-wide hover:bg-stone transition-colors" data-testid="button-hero-cta">
+              {t.hero.cta}<ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
+            </a>
+            <a href="#story" className="hidden md:inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone" data-testid="link-scroll">
+              <ArrowDown className="w-3.5 h-3.5 animate-bounce motion-reduce:animate-none" />{t.hero.scroll}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Marquee() {
+  const { t } = useLang();
+  const items = [...t.marquee, ...t.marquee];
+  return (
+    <div className="border-y border-stone/10 py-6 overflow-hidden bg-heraldic/20" aria-hidden>
+      <div className="marquee flex w-max gap-12 whitespace-nowrap">
+        {[...items, ...items].map((m, i) => (
+          <span key={i} className="flex items-center gap-12 font-serif text-3xl md:text-4xl font-light italic text-stone/80">
+            {m}<span className="w-2 h-2 rotate-45 bg-bronze inline-block" />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

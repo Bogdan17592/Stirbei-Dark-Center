@@ -1,0 +1,23 @@
+kind = "web"
+previewPath = "/"
+title = "Știrbei Center"
+description = "Site de prezentare bilingv română-engleză pentru Știrbei Center, cu temă dark, fotografii autentice și server Python Flask."
+version = "1.0.0"
+id = "artifacts/stirbei-center"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21997
+
+[services.development]
+run = "pnpm --filter @workspace/stirbei-center run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/stirbei-center", "run", "build" ]
+run = "pnpm --filter @workspace/stirbei-center run serve"
+
+[services.env]
+PORT = "21997"
+BASE_PATH = "/"
