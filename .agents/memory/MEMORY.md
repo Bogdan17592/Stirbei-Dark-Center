@@ -1,0 +1,1 @@
+- [Știrbei Center visual direction](stirbei-center-visual-direction.md) — keep the bilingual site photography-led, compact, and free of table-style room layouts.

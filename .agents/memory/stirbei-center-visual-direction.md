@@ -1,0 +1,10 @@
+---
+name: Știrbei Center visual direction
+description: Design preferences the user gave for the venue website.
+---
+
+The user wants the Știrbei Center website to be dark, modern, bilingual in Romanian and English, and rich in photography. Avoid oversized text bands, sections that feel empty, and table-style visualizations for room layouts.
+
+**Why:** The user explicitly said these elements made the site feel wrong.
+
+**How to apply:** Keep section spacing compact, use visible venue photography to support key areas, and present room configurations in a photo-led way rather than a table or seating diagram.

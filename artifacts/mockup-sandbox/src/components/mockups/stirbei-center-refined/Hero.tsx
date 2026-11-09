@@ -24,7 +24,7 @@ export function Hero() {
 
       <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-14 md:pb-16">
         <p className="eyebrow mb-6 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
-        <h1 key={t.hero.l1} className="font-serif font-light text-[13vw] md:text-[7.5vw] leading-[.88] tracking-[-.03em]">
+        <h1 key={t.hero.l1} className="font-serif font-light text-[11vw] md:text-[6vw] leading-[.9] tracking-[-.03em]">
           {lines.map((l, i) => (
             <span key={i} className="block overflow-hidden pb-[.06em]">
               <span className={`block rise ${i === 2 ? 'italic text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 140}ms` }}>{l}</span>

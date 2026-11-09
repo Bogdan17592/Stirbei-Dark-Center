@@ -33,6 +33,11 @@
 .stirbei-mockup .mask-reveal, .stirbei-mockup .mask-reveal.in { clip-path: none; }
 @keyframes stirbei-rise { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: none; } }
 .stirbei-mockup .rise { animation: stirbei-rise 650ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+#top h1 > span:nth-child(1) .rise { animation-delay: 100ms !important; }
+#top h1 > span:nth-child(2) .rise { animation-delay: 150ms !important; }
+#top h1 > span:nth-child(3) .rise { animation-delay: 200ms !important; }
+#top .mt-8 > p.rise { animation-delay: 300ms !important; }
+#top .mt-8 > div.rise { animation-delay: 350ms !important; }
 @keyframes stirbei-kenburns { from { transform: scale(1.14); } to { transform: scale(1); } }
 .stirbei-mockup .kenburns { animation: stirbei-kenburns 9s cubic-bezier(.2,.6,.2,1) both; }
 @keyframes stirbei-marquee { to { transform: translateX(-50%); } }

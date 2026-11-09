@@ -23,7 +23,7 @@ export function Hero() {
       <div aria-hidden className="absolute right-[-2vw] top-[12vh] font-serif outline-type text-[34vw] md:text-[26vw] leading-none select-none rise" style={{ ['--d' as string]: '300ms' }}>1883</div>
 
       <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-14 md:pb-16">
-        <p className="eyebrow mb-6 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
+        <p className="eyebrow mb-6 rise" style={{ ['--d' as string]: '50ms' }}>{t.hero.kicker}</p>
         <h1 key={t.hero.l1} className="font-serif font-light text-[11vw] md:text-[6vw] leading-[.9] tracking-[-.03em]">
           {lines.map((l, i) => (
             <span key={i} className="block overflow-hidden pb-[.06em]">
