@@ -3,7 +3,7 @@ import { LangProvider } from './i18n';
 import { useReveal } from './use-reveal';
 import { Header } from './Header';
 import { Hero, ImageRibbon, Marquee } from './Hero';
-import { Events, Layouts, Spaces, Story } from './Sections';
+import { Booking, Events, FAQ, Layouts, Process, Spaces, Story } from './Sections';
 import { Gallery } from './Gallery';
 import { Contact, Footer } from './Contact';
 
@@ -15,12 +15,15 @@ function RefinedPage() {
       <Hero />
       <main id="main">
         <Marquee />
-        <ImageRibbon />
         <Story />
+        <Process />
         <Spaces />
         <Layouts />
         <Events />
+        <ImageRibbon />
         <Gallery />
+        <Booking />
+        <FAQ />
         <Contact />
       </main>
       <Footer />

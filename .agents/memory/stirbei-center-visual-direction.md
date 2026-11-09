@@ -8,3 +8,9 @@ The user wants the Știrbei Center website to be dark, modern, bilingual in Roma
 **Why:** The user explicitly said these elements made the site feel wrong.
 
 **How to apply:** Keep section spacing compact, use visible venue photography to support key areas, and present room configurations in a photo-led way rather than a table or seating diagram.
+
+The user wants the page structure to take inspiration from diwork.ro while being adapted to Știrbei Center and feeling more modern.
+
+**Why:** The user explicitly requested similar section types and a more modern site.
+
+**How to apply:** Use venue-relevant equivalents for process, spaces, gallery, quote/date inquiry, FAQ, location, and contact; do not fabricate prices, reviews, or live availability.

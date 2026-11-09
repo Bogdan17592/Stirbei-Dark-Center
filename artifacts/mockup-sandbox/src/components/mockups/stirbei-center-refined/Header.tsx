@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { useLang, type Lang } from './i18n';
 
 export const img = (f: string) => `/__mockup/images/${f}`;
-const ids = ['story', 'spaces', 'layouts', 'events', 'gallery', 'contact'] as const;
+const ids = ['story', 'process', 'spaces', 'layouts', 'events', 'gallery', 'booking', 'faq', 'contact'] as const;
 
 function LangSwitch({ testPrefix }: { testPrefix: string }) {
   const { lang, setLang, t } = useLang();
@@ -65,7 +65,7 @@ export function Header() {
           <nav className="flex-1 flex flex-col justify-center gap-2">
             {ids.map((id, i) => (
               <a key={id} href={`#${id}`} onClick={() => setOpen(false)} style={{ ['--d' as string]: `${i * 60}ms` }}
-                className="rise font-serif text-5xl leading-tight hover:text-bronze hover:italic transition-colors" data-testid={`link-mobile-${id}`}>
+                className="rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors" data-testid={`link-mobile-${id}`}>
                 <span className="font-mono text-xs text-bronze align-top mr-3">0{i + 1}</span>{t.nav[id]}
               </a>
             ))}

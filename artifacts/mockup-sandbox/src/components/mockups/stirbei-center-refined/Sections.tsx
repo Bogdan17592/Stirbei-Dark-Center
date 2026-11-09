@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, CalendarDays, MessageCircle, FileText } from 'lucide-react';
 import { useLang } from './i18n';
 import { img } from './Header';
 
@@ -23,10 +23,77 @@ export function Story() {
           <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
           <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
         </div>
-        <div className="md:col-span-7 md:col-start-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          <figure className="mask-reveal relative overflow-hidden group md:col-start-2" style={d(200)}>
-            <img src={img('conference.jpg')} alt={t.story.imageAlt} className="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-[1.4s]" />
+        <div className="md:col-span-7 md:col-start-6">
+          <figure className="mask-reveal relative overflow-hidden group" style={d(200)}>
+            <img src={img('conference.jpg')} alt={t.story.imageAlt} className="w-full aspect-[4/3] md:aspect-[5/4] object-cover group-hover:scale-[1.025] transition-transform duration-[1.4s]" />
           </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Process() {
+  const { t } = useLang();
+  const icons = [MessageCircle, CalendarDays, FileText];
+  return (
+    <section id="process" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
+      <SectionHead eyebrow={t.process.eyebrow} h={t.process.h} />
+      <div className="grid md:grid-cols-3 border-t border-stone/15">
+        {t.process.steps.map((step, i) => {
+          const Icon = icons[i];
+          return <article key={step.title} className="reveal group border-b md:border-b-0 md:border-r last:border-r-0 border-stone/15 py-7 md:py-8 md:pr-8 md:mr-8" style={d(i * 100)}>
+            <div className="flex items-center justify-between mb-10">
+              <span className="font-mono text-xs tracking-[.18em] text-bronze">0{i + 1}</span>
+              <Icon className="w-5 h-5 text-stone/50 group-hover:text-bronze transition-colors" />
+            </div>
+            <h3 className="font-serif text-3xl font-light">{step.title}</h3>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone/65">{step.body}</p>
+          </article>;
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function Booking() {
+  const { t } = useLang();
+  return (
+    <section id="booking" className="bg-heraldic/20 border-y border-stone/10 py-20 md:py-28 scroll-mt-16">
+      <div className="mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="lg:col-span-5">
+          <SectionHead eyebrow={t.booking.eyebrow} h={t.booking.h} />
+          <p className="reveal text-stone/65 font-light text-lg max-w-md">{t.booking.p}</p>
+        </div>
+        <div className="lg:col-span-7">
+          <div className="border-t border-stone/20">
+            {t.booking.rows.map((row, i) => <div key={row.label} className="reveal grid grid-cols-[1fr_auto] gap-5 items-center py-6 border-b border-stone/20" style={d(i * 80)}>
+              <div><p className="font-serif text-2xl md:text-3xl font-light">{row.label}</p><p className="mt-1 text-sm text-stone/60">{row.detail}</p></div>
+              <span className="font-mono text-[10px] uppercase tracking-[.15em] text-bronze text-right">{row.note}</span>
+            </div>)}
+          </div>
+          <a href="#contact" className="reveal mt-8 inline-flex items-center gap-3 border border-bronze/60 px-5 py-4 text-sm hover:bg-bronze hover:text-background transition-colors">{t.booking.cta}<ArrowUpRight className="w-4 h-4" /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FAQ() {
+  const { t } = useLang();
+  const [open, setOpen] = useState(0);
+  return (
+    <section id="faq" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
+      <div className="grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-4"><SectionHead eyebrow={t.faq.eyebrow} h={t.faq.h} /></div>
+        <div className="lg:col-span-8 border-t border-stone/20">
+          {t.faq.items.map((item, i) => <div key={item.q} className="border-b border-stone/20">
+            <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)} className="w-full py-5 flex items-center justify-between gap-5 text-left group">
+              <span className="font-serif text-xl md:text-2xl font-light group-hover:text-bronze transition-colors">{item.q}</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 text-bronze transition-transform ${open === i ? 'rotate-180' : ''}`} />
+            </button>
+            <div className={`grid transition-[grid-template-rows] duration-300 ${open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}><p className="overflow-hidden text-sm leading-relaxed text-stone/65 max-w-2xl pb-5">{open === i && item.a}</p></div>
+          </div>)}
         </div>
       </div>
     </section>
