@@ -10,7 +10,7 @@ import { Contact, Footer } from '@/components/site/Contact';
 function Home() {
   useReveal();
   return (
-    <>
+    <div className="stirbei-site">
       <Header />
       <Hero />
       <main id="main">
@@ -26,7 +26,7 @@ function Home() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
 

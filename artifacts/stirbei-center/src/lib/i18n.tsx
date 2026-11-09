@@ -5,9 +5,9 @@ export type Lang = 'ro' | 'en';
 const dict = {
   ro: {
     title: 'Știrbei Center — Centru de conferințe în clădire din 1883, București',
-    nav: { story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', layouts: 'Configurații', events: 'Evenimente', gallery: 'Galerie', booking: 'Ofertă & date', faq: 'Întrebări', contact: 'Contact' },
+    nav: { story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', layouts: 'Configurații', events: 'Evenimente', gallery: 'Galerie', booking: 'Rezervări', faq: 'Întrebări', contact: 'Contact' },
     menu: 'Meniu', close: 'Închide', langLabel: 'Limba', skip: 'Sari la conținut',
-    hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Din 1883,', l2: 'ușa e', l3: 'deschisă.', sub: 'O clădire restaurată, cu foaierul original păstrat, pentru întâlnirile care contează.', cta: 'Rezervă o discuție', scroll: 'Derulează' },
+    hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Întâlniri', l2: 'cu altă', l3: 'perspectivă.', sub: 'O clădire restaurată, cu foaierul original păstrat, pentru întâlnirile care contează.', cta: 'Solicită o rezervare', scroll: 'Derulează', heritage: 'Arhitectură istorică · întâlniri contemporane' },
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
     ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
     story: { eyebrow: '01 — Povestea', h: 'Fațada a rămas. Ritmul s-a schimbat.', p: 'Arhitectura din 1883 a fost restaurată, iar foaierul original a fost păstrat. În spatele lui, o scenă contemporană pentru oameni care lucrează, prezintă și decid.', imageAlt: 'Interior contemporan la Știrbei Center' },
@@ -29,11 +29,15 @@ const dict = {
       { title: 'Verificăm data', body: 'Echipa verifică disponibilitatea pentru intervalul solicitat.' },
       { title: 'Primești o ofertă', body: 'Discutăm formatul potrivit și detaliile unei oferte personalizate.' },
     ] },
-    booking: { eyebrow: '07 — Ofertă & disponibilitate', h: 'O ofertă pe măsura evenimentului.', p: 'Prețul și disponibilitatea depind de data și formatul evenimentului. Trimite-ne câteva detalii și discutăm opțiunile potrivite.', rows: [
-      { label: 'Data evenimentului', detail: 'Trimite data sau perioada preferată.', note: 'La cerere' },
-      { label: 'Formatul evenimentului', detail: 'Spune-ne tipul și numărul estimat de participanți.', note: 'Discutăm direct' },
-      { label: 'Ofertă personalizată', detail: 'Solicită detalii adaptate evenimentului tău.', note: 'La cerere' },
-    ], cta: 'Cere o ofertă și verifică data' },
+    booking: {
+      eyebrow: '07 — Cerere de rezervare', h: 'Spune-ne ce ai în minte.', p: 'Trimite câteva detalii despre eveniment. Echipa noastră va verifica data și va reveni cu pașii următori.', direct: 'Preferi să scrii direct?', optional: 'opțional',
+      fields: { name: 'Nume', email: 'E-mail', phone: 'Telefon', eventType: 'Tipul evenimentului', date: 'Data dorită', guests: 'Număr de invitați', message: 'Mesaj scurt' },
+      placeholders: { name: 'Numele tău', email: 'nume@companie.ro', phone: '+40 ...', eventType: 'Alege tipul evenimentului', guests: 'De exemplu, 24', message: 'Detalii utile despre program, format sau cerințe speciale' },
+      eventTypes: ['Întâlnire de afaceri', 'Training', 'Lansare de produs', 'Eveniment privat', 'Conferință de presă', 'Alt tip de eveniment'],
+      disclaimer: 'Aceasta este doar o solicitare. Rezervarea nu este confirmată până când echipa noastră nu îți răspunde.',
+      mailHint: 'Butonul pregătește un e-mail cu detaliile completate. Verifică-l și apasă Trimite în aplicația ta de e-mail pentru a ne transmite solicitarea.',
+      mailSubject: 'Solicitare de rezervare — Știrbei Center', cta: 'Pregătește solicitarea',
+    },
     faq: { eyebrow: '08 — Întrebări frecvente', h: 'Înainte să ne scrii', items: [
       { q: 'Ce tipuri de evenimente găzduiți?', a: 'Spațiile sunt potrivite pentru întâlniri de afaceri, traininguri, lansări de produs, evenimente private și conferințe de presă.' },
       { q: 'Care este capacitatea spațiului?', a: 'Sala principală are configurații diferite. Capacitățile din secțiunea de configurări sunt orientative; discută cu echipa despre nevoile evenimentului.' },
@@ -47,9 +51,9 @@ const dict = {
   },
   en: {
     title: 'Știrbei Center — Conference venue in an 1883 building, Bucharest',
-    nav: { story: 'Story', process: 'How it works', spaces: 'Spaces', layouts: 'Layouts', events: 'Events', gallery: 'Gallery', booking: 'Quote & dates', faq: 'FAQ', contact: 'Contact' },
+    nav: { story: 'Story', process: 'How it works', spaces: 'Spaces', layouts: 'Layouts', events: 'Events', gallery: 'Gallery', booking: 'Reservations', faq: 'FAQ', contact: 'Contact' },
     menu: 'Menu', close: 'Close', langLabel: 'Language', skip: 'Skip to content',
-    hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Since 1883,', l2: 'the door', l3: 'stays open.', sub: 'A restored building with its original foyer preserved, for the meetings that matter.', cta: 'Start a conversation', scroll: 'Scroll' },
+    hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Meet in', l2: 'a new', l3: 'light.', sub: 'A restored building with its original foyer preserved, for the meetings that matter.', cta: 'Request a reservation', scroll: 'Scroll', heritage: 'Historic architecture · contemporary gatherings' },
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
     ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
     story: { eyebrow: '01 — Story', h: 'The facade stayed. The tempo changed.', p: 'The 1883 architecture has been restored and the original foyer preserved. Behind it, a contemporary stage for people who work, present and decide.', imageAlt: 'Contemporary interior at Știrbei Center' },
@@ -71,11 +75,15 @@ const dict = {
       { title: 'We check the date', body: 'The team checks availability for your requested date.' },
       { title: 'Receive a proposal', body: 'We discuss the right format and the details of a tailored quote.' },
     ] },
-    booking: { eyebrow: '07 — Quote & availability', h: 'A proposal shaped around your event.', p: 'Pricing and availability depend on the event format and date. Send us a few details and we can discuss the right options.', rows: [
-      { label: 'Event date', detail: 'Send your preferred date or date range.', note: 'On request' },
-      { label: 'Event format', detail: 'Tell us the type and estimated number of guests.', note: 'Discuss directly' },
-      { label: 'Tailored quote', detail: 'Request details shaped around your event.', note: 'On request' },
-    ], cta: 'Request a quote & check a date' },
+    booking: {
+      eyebrow: '07 — Reservation request', h: 'Tell us what you have in mind.', p: 'Share a few details about your event. Our team will check the requested date and get back to you with next steps.', direct: 'Prefer to write directly?', optional: 'optional',
+      fields: { name: 'Name', email: 'Email', phone: 'Phone', eventType: 'Event type', date: 'Requested date', guests: 'Guest count', message: 'Short message' },
+      placeholders: { name: 'Your name', email: 'name@company.com', phone: '+40 ...', eventType: 'Choose an event type', guests: 'For example, 24', message: 'Helpful details about timing, format or special requirements' },
+      eventTypes: ['Business meeting', 'Training', 'Product launch', 'Private event', 'Press conference', 'Other event'],
+      disclaimer: 'This is a request only. Your reservation is not confirmed until our team replies.',
+      mailHint: 'The button prepares an email with your details. Review it and press Send in your email app to submit the request.',
+      mailSubject: 'Reservation request — Știrbei Center', cta: 'Prepare request',
+    },
     faq: { eyebrow: '08 — Frequently asked', h: 'Before you get in touch', items: [
       { q: 'What kinds of events can you host?', a: 'The spaces suit business meetings, training, product launches, private events and press conferences.' },
       { q: 'What is the venue capacity?', a: 'The main room has several layouts. Capacities in the layouts section are indicative; talk to the team about your event needs.' },

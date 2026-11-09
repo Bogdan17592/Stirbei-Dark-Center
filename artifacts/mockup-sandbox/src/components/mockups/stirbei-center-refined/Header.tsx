@@ -38,12 +38,12 @@ export function Header() {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] bg-bronze text-background px-3 py-2">{t.skip}</a>
-      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${scrolled ? 'bg-background/80 backdrop-blur-md border-b border-stone/10 py-3' : 'py-6'}`}>
+      <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl border-b border-stone/10 transition-all duration-300 ${scrolled ? 'bg-background/90 py-2.5 md:py-3' : 'bg-background/75 py-3 md:py-4'}`}>
         <div className="mx-auto max-w-[1400px] px-5 md:px-10 flex items-center justify-between gap-6">
           <a href="#top" className="flex items-center gap-3 group" data-testid="link-home">
             <BrandMark />
           </a>
-          <nav className="hidden lg:flex items-center gap-7 text-sm text-stone/75">
+          <nav className="hidden lg:flex items-center gap-5 text-[11px] font-medium tracking-[.025em] text-stone/70">
             {ids.map((id) => (
               <a key={id} href={`#${id}`} className="link-line hover:text-stone pb-0.5" data-testid={`link-nav-${id}`}>{t.nav[id]}</a>
             ))}

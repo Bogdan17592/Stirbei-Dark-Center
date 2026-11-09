@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Outfit:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
 
 @theme inline {
   --color-background: hsl(var(--background));
@@ -7,27 +7,73 @@
   --color-bronze: hsl(var(--bronze));
   --color-heraldic: hsl(var(--heraldic));
   --color-stone: hsl(var(--stone));
-  --font-sans: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
   --font-serif: 'Fraunces', Georgia, serif;
   --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
 }
 
 .stirbei-mockup {
-  --background: 224 36% 6%;
-  --foreground: 38 28% 87%;
-  --card: 224 32% 9%;
-  --bronze: 34 44% 57%;
-  --heraldic: 220 58% 30%;
-  --stone: 38 28% 87%;
+  --background: 218 19% 7%;
+  --foreground: 210 18% 93%;
+  --card: 218 18% 11%;
+  --bronze: 37 76% 59%;
+  --heraldic: 202 28% 16%;
+  --stone: 210 18% 93%;
   min-height: 100vh;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: 'Manrope', system-ui, sans-serif;
 }
 
-.stirbei-mockup .eyebrow { font-family: 'Spline Sans Mono', monospace; font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: hsl(var(--bronze)); }
+.stirbei-mockup h1,
+.stirbei-mockup h2,
+.stirbei-mockup h3 { font-family: 'Space Grotesk', 'Manrope', sans-serif; }
+.stirbei-mockup h2 { font-weight: 500; letter-spacing: -.045em; }
+.stirbei-mockup h3 { font-weight: 500; letter-spacing: -.025em; }
+.stirbei-mockup .eyebrow { font-family: 'Spline Sans Mono', monospace; font-size: .66rem; letter-spacing: .17em; text-transform: uppercase; color: hsl(var(--bronze)); }
 .stirbei-mockup .outline-type { color: transparent; -webkit-text-stroke: 1px hsl(var(--bronze) / .55); }
-.stirbei-mockup .grade { filter: saturate(.55) contrast(1.08) brightness(.8) sepia(.18); }
+.stirbei-mockup .grade { filter: saturate(.78) contrast(1.04) brightness(.83); }
+.stirbei-mockup .bg-card { background-image: linear-gradient(145deg, hsl(var(--card)), hsl(var(--background))); }
+.stirbei-mockup .section-surface { background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--background))); }
+.stirbei-mockup .photo-frame { border: 1px solid hsl(var(--stone) / .14); border-radius: 3px; }
+.stirbei-mockup button[data-testid^="button-layout-"],
+.stirbei-mockup article[data-testid^="card-space-"] { border-radius: 2px; }
+.stirbei-mockup [data-testid="button-hero-cta"],
+.stirbei-mockup [data-testid="button-booking-submit"] {
+  background-color: hsl(var(--bronze));
+  color: hsl(var(--background));
+}
+.stirbei-mockup [data-testid="button-hero-cta"]:hover,
+.stirbei-mockup [data-testid="button-booking-submit"]:hover {
+  background-color: hsl(var(--stone));
+}
+.stirbei-mockup input,
+.stirbei-mockup select,
+.stirbei-mockup textarea { color-scheme: dark; }
+.stirbei-mockup .booking-field {
+  width: 100%;
+  border: 1px solid hsl(var(--stone) / .2);
+  background: hsl(var(--background) / .45);
+  padding: .85rem 1rem;
+  color: hsl(var(--foreground));
+  outline: none;
+  transition: border-color .25s ease, background-color .25s ease;
+}
+.stirbei-mockup .booking-field:focus {
+  border-color: hsl(var(--bronze) / .85);
+  background: hsl(var(--background) / .8);
+}
+.stirbei-mockup .booking-field::placeholder { color: hsl(var(--stone) / .38); }
+.stirbei-mockup .booking-field { border-radius: 2px; }
+.stirbei-mockup .booking-label {
+  display: block;
+  margin-bottom: .5rem;
+  color: hsl(var(--stone) / .7);
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
 .stirbei-mockup .reveal { opacity: 1; transform: translateY(10px); transition: transform 700ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
 .stirbei-mockup .reveal.in { transform: none; }
 .stirbei-mockup .mask-reveal, .stirbei-mockup .mask-reveal.in { clip-path: none; }

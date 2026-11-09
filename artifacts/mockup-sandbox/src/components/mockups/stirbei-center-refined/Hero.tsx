@@ -18,29 +18,37 @@ export function Hero() {
       <div ref={bg} className="absolute inset-0 will-change-transform">
         <img src={img('hero.jpg')} alt="" className="kenburns grade w-full h-full object-cover object-[30%_center]" />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/30" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,hsl(var(--heraldic)/.45),transparent_60%)] mix-blend-multiply" />
-      <div aria-hidden className="absolute right-[-2vw] top-[12vh] font-serif outline-type text-[34vw] md:text-[26vw] leading-none select-none rise" style={{ ['--d' as string]: '300ms' }}>1883</div>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--background)/.94)_0%,hsl(var(--background)/.72)_42%,hsl(var(--background)/.12)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/20" />
+      <div className="absolute inset-y-0 left-0 w-[7px] bg-bronze/80" aria-hidden />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pb-14 md:pb-16">
-        <p className="eyebrow mb-6 rise" style={{ ['--d' as string]: '100ms' }}>{t.hero.kicker}</p>
-        <h1 key={t.hero.l1} className="font-serif font-light text-[11vw] md:text-[6vw] leading-[.9] tracking-[-.03em]">
+      <div className="relative mx-auto w-full max-w-[1400px] px-5 md:px-10 pt-32 pb-12 md:pt-40 md:pb-16">
+        <div className="mb-8 flex items-center gap-3 rise" style={{ ['--d' as string]: '100ms' }}>
+          <span className="h-px w-9 bg-bronze" />
+          <p className="eyebrow">{t.hero.kicker}</p>
+        </div>
+        <h1 key={t.hero.l1} className="max-w-5xl font-sans font-semibold text-[12vw] md:text-[8vw] leading-[.91] tracking-[-.065em]">
           {lines.map((l, i) => (
-            <span key={i} className="block overflow-hidden pb-[.06em]">
-              <span className={`block rise ${i === 2 ? 'italic text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 140}ms` }}>{l}</span>
+            <span key={i} className="block overflow-hidden pb-[.07em]">
+              <span className={`block rise ${i === 2 ? 'text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 100}ms` }}>{l}</span>
             </span>
           ))}
         </h1>
-        <div className="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <p className="max-w-md text-stone/75 text-lg font-light rise" style={{ ['--d' as string]: '700ms' }}>{t.hero.sub}</p>
-          <div className="flex items-center gap-8 rise" style={{ ['--d' as string]: '850ms' }}>
-            <a href="#contact" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-medium tracking-wide hover:bg-stone transition-colors" data-testid="button-hero-cta">
+        <div className="mt-7 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <p className="max-w-md text-stone/78 text-base md:text-lg leading-relaxed font-light">{t.hero.sub}</p>
+          <div className="flex flex-wrap items-center gap-6">
+            <a href="#booking" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-semibold tracking-wide hover:bg-stone transition-colors" data-testid="button-hero-cta">
               {t.hero.cta}<ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
             </a>
             <a href="#story" className="hidden md:inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone" data-testid="link-scroll">
               <ArrowDown className="w-3.5 h-3.5 animate-bounce motion-reduce:animate-none" />{t.hero.scroll}
             </a>
           </div>
+        </div>
+        <div className="mt-8 md:mt-10 flex items-center gap-4 border-t border-stone/20 pt-5 max-w-5xl">
+          <span className="font-mono text-xs tracking-[.18em] text-bronze">1883</span>
+          <span className="h-px w-8 bg-stone/25" />
+          <span className="font-mono text-[9px] md:text-[10px] tracking-[.15em] uppercase text-stone/55">{t.hero.heritage}</span>
         </div>
       </div>
     </section>
@@ -51,7 +59,7 @@ export function Marquee() {
   const { t } = useLang();
   const items = [...t.marquee, ...t.marquee];
   return (
-    <div className="border-y border-stone/10 py-4 overflow-hidden bg-heraldic/20" aria-hidden>
+      <div className="border-y border-stone/10 py-4 overflow-hidden bg-heraldic/35" aria-hidden>
       <div className="marquee flex w-max gap-8 whitespace-nowrap">
         {[...items, ...items].map((m, i) => (
           <span key={i} className="flex items-center gap-8 font-mono text-[10px] md:text-xs tracking-[.18em] uppercase text-stone/65">

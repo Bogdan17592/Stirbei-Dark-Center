@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, ChevronDown, CalendarDays, MessageCircle, FileText } from 'lucide-react';
 import { useLang } from './i18n';
 import { img } from './Header';
@@ -58,21 +58,83 @@ export function Process() {
 
 export function Booking() {
   const { t } = useLang();
+  const eventTypes = t.booking.eventTypes;
+  const today = new Date();
+  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  const submitRequest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const fields = [
+      `${t.booking.fields.name}: ${form.get('name')}`,
+      `${t.booking.fields.email}: ${form.get('email')}`,
+      `${t.booking.fields.phone}: ${form.get('phone') || t.booking.optional}`,
+      `${t.booking.fields.eventType}: ${form.get('eventType')}`,
+      `${t.booking.fields.date}: ${form.get('date')}`,
+      `${t.booking.fields.guests}: ${form.get('guests')}`,
+      '',
+      `${t.booking.fields.message}:`,
+      String(form.get('message') || ''),
+    ];
+    const subject = `${t.booking.mailSubject} — ${form.get('eventType')}`;
+    window.location.href = `mailto:mariana.stanciulescu@luxofficecenter.ro?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fields.join('\n'))}`;
+  };
   return (
-    <section id="booking" className="bg-heraldic/20 border-y border-stone/10 py-20 md:py-28 scroll-mt-16">
-      <div className="mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
-        <div className="lg:col-span-5">
+    <section id="booking" className="relative bg-heraldic/30 border-y border-stone/10 py-20 md:py-28 scroll-mt-16 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -right-20 top-12 font-serif text-[23rem] leading-none text-stone/[.025] select-none">07</div>
+      <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
+        <div className="lg:col-span-4">
           <SectionHead eyebrow={t.booking.eyebrow} h={t.booking.h} />
           <p className="reveal text-stone/65 font-light text-lg max-w-md">{t.booking.p}</p>
-        </div>
-        <div className="lg:col-span-7">
-          <div className="border-t border-stone/20">
-            {t.booking.rows.map((row, i) => <div key={row.label} className="reveal grid grid-cols-[1fr_auto] gap-5 items-center py-6 border-b border-stone/20" style={d(i * 80)}>
-              <div><p className="font-serif text-2xl md:text-3xl font-light">{row.label}</p><p className="mt-1 text-sm text-stone/60">{row.detail}</p></div>
-              <span className="font-mono text-[10px] uppercase tracking-[.15em] text-bronze text-right">{row.note}</span>
-            </div>)}
+          <div className="reveal mt-8 border-l border-bronze/60 pl-4">
+            <p className="font-mono text-[10px] uppercase tracking-[.15em] text-bronze">{t.booking.direct}</p>
+            <a href="mailto:mariana.stanciulescu@luxofficecenter.ro" className="mt-2 inline-block text-sm text-stone/80 underline decoration-stone/25 underline-offset-4 hover:text-bronze transition-colors break-all">
+              mariana.stanciulescu@luxofficecenter.ro
+            </a>
           </div>
-          <a href="#contact" className="reveal mt-8 inline-flex items-center gap-3 border border-bronze/60 px-5 py-4 text-sm hover:bg-bronze hover:text-background transition-colors">{t.booking.cta}<ArrowUpRight className="w-4 h-4" /></a>
+        </div>
+        <div className="lg:col-span-8">
+          <form onSubmit={submitRequest} className="reveal border border-stone/15 bg-background/45 p-5 md:p-8 lg:p-10">
+            <div className="grid sm:grid-cols-2 gap-x-5 gap-y-5">
+              <label>
+                <span className="booking-label">{t.booking.fields.name}</span>
+                <input className="booking-field" name="name" type="text" autoComplete="name" required placeholder={t.booking.placeholders.name} />
+              </label>
+              <label>
+                <span className="booking-label">{t.booking.fields.email}</span>
+                <input className="booking-field" name="email" type="email" autoComplete="email" required placeholder={t.booking.placeholders.email} />
+              </label>
+              <label>
+                <span className="booking-label">{t.booking.fields.phone} <span className="normal-case tracking-normal text-stone/40">· {t.booking.optional}</span></span>
+                <input className="booking-field" name="phone" type="tel" autoComplete="tel" placeholder={t.booking.placeholders.phone} />
+              </label>
+              <label>
+                <span className="booking-label">{t.booking.fields.eventType}</span>
+                <select className="booking-field" name="eventType" required defaultValue="">
+                  <option value="" disabled>{t.booking.placeholders.eventType}</option>
+                  {eventTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+                </select>
+              </label>
+              <label>
+                <span className="booking-label">{t.booking.fields.date}</span>
+                <input className="booking-field" name="date" type="date" min={localDate} required />
+              </label>
+              <label>
+                <span className="booking-label">{t.booking.fields.guests}</span>
+                <input className="booking-field" name="guests" type="number" min="1" step="1" required placeholder={t.booking.placeholders.guests} />
+              </label>
+              <label className="sm:col-span-2">
+                <span className="booking-label">{t.booking.fields.message}</span>
+                <textarea className="booking-field min-h-28 resize-y" name="message" rows={3} placeholder={t.booking.placeholders.message} />
+              </label>
+            </div>
+            <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-t border-stone/15 pt-6">
+              <p className="max-w-lg text-xs leading-relaxed text-stone/55">{t.booking.disclaimer}</p>
+              <button type="submit" className="group inline-flex shrink-0 items-center justify-center gap-3 bg-bronze px-5 py-4 text-sm font-medium text-background transition-colors hover:bg-stone" data-testid="button-booking-submit">
+                {t.booking.cta}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
+            <p className="mt-4 text-[11px] leading-relaxed text-stone/45">{t.booking.mailHint}</p>
+          </form>
         </div>
       </div>
     </section>
