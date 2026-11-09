@@ -8,6 +8,7 @@ export const modules: ModuleMap = {
   "./components/mockups/stirbei-center-redesign/Hero.tsx": () => import("../components/mockups/stirbei-center-redesign/Hero.tsx"),
   "./components/mockups/stirbei-center-redesign/Sections.tsx": () => import("../components/mockups/stirbei-center-redesign/Sections.tsx"),
   "./components/mockups/stirbei-center-redesign/i18n.tsx": () => import("../components/mockups/stirbei-center-redesign/i18n.tsx"),
+  "./components/mockups/stirbei-center-refined/BrandMark.tsx": () => import("../components/mockups/stirbei-center-refined/BrandMark.tsx"),
   "./components/mockups/stirbei-center-refined/Contact.tsx": () => import("../components/mockups/stirbei-center-refined/Contact.tsx"),
   "./components/mockups/stirbei-center-refined/Gallery.tsx": () => import("../components/mockups/stirbei-center-refined/Gallery.tsx"),
   "./components/mockups/stirbei-center-refined/Header.tsx": () => import("../components/mockups/stirbei-center-refined/Header.tsx"),

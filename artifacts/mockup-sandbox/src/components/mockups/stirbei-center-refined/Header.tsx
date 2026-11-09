@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useLang, type Lang } from './i18n';
+import { BrandMark } from './BrandMark';
 
 export const img = (f: string) => `/__mockup/images/${f}`;
 const ids = ['story', 'process', 'spaces', 'layouts', 'events', 'gallery', 'booking', 'faq', 'contact'] as const;
@@ -40,8 +41,7 @@ export function Header() {
       <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${scrolled ? 'bg-background/80 backdrop-blur-md border-b border-stone/10 py-3' : 'py-6'}`}>
         <div className="mx-auto max-w-[1400px] px-5 md:px-10 flex items-center justify-between gap-6">
           <a href="#top" className="flex items-center gap-3 group" data-testid="link-home">
-            <span className="grid place-items-center w-9 h-9 bg-heraldic border border-bronze/50 font-serif text-[13px] leading-none text-stone group-hover:rotate-[-6deg] transition-transform">ȘC</span>
-            <span className="font-serif text-lg tracking-tight">Știrbei <span className="italic text-bronze">Center</span></span>
+            <BrandMark />
           </a>
           <nav className="hidden lg:flex items-center gap-7 text-sm text-stone/75">
             {ids.map((id) => (

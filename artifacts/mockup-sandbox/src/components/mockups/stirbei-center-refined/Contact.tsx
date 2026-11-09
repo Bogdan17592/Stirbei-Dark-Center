@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useLang } from './i18n';
 import { img } from './Header';
+import { BrandMark } from './BrandMark';
 
 const MAP_Q = encodeURIComponent('Strada Știrbei Vodă 104-106, Sector 1, București');
 
@@ -43,12 +44,11 @@ export function Footer() {
     <footer className="border-t border-stone/10">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 py-10 flex flex-col md:flex-row gap-6 md:items-center justify-between">
         <div className="flex items-center gap-4">
-          <img src={img('original-logo.png')} alt="Știrbei Center" className="h-12 w-auto opacity-90" />
+          <BrandMark size="footer" />
           <p className="text-sm text-stone/55">&copy; {new Date().getFullYear()} {t.footer.rights}</p>
         </div>
         <a href="#top" className="inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-bronze" data-testid="link-back-top"><ArrowUp className="w-3.5 h-3.5" />{t.footer.top}</a>
       </div>
-      <div aria-hidden className="font-serif font-light text-[19vw] leading-[.8] tracking-[-.04em] text-center outline-type select-none overflow-hidden pb-2">Știrbei</div>
     </footer>
   );
 }

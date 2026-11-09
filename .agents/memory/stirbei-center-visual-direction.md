@@ -14,3 +14,9 @@ The user wants the page structure to take inspiration from diwork.ro while being
 **Why:** The user explicitly requested similar section types and a more modern site.
 
 **How to apply:** Use venue-relevant equivalents for process, spaces, gallery, quote/date inquiry, FAQ, location, and contact; do not fabricate prices, reviews, or live availability.
+
+The user wants a more elegant Știrbei Center logo.
+
+**Why:** The user explicitly said they disliked the current logo.
+
+**How to apply:** Use a restrained typographic wordmark and architectural motif, with consistent treatment in the header and footer.
