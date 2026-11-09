@@ -2,7 +2,7 @@ import './_group.css';
 import { LangProvider } from './i18n';
 import { useReveal } from './use-reveal';
 import { Header } from './Header';
-import { Hero, ImageRibbon, Marquee } from './Hero';
+import { Hero, Marquee } from './Hero';
 import { Booking, Events, FAQ, Layouts, Process, Spaces, Story } from './Sections';
 import { Gallery } from './Gallery';
 import { Contact, Footer } from './Contact';
@@ -20,7 +20,6 @@ function RefinedPage() {
         <Spaces />
         <Layouts />
         <Events />
-        <ImageRibbon />
         <Gallery />
         <Booking />
         <FAQ />
