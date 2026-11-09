@@ -23,20 +23,9 @@ export function Story() {
           <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
           <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
         </div>
-        <div className="md:col-span-7 md:col-start-6 grid grid-cols-2 gap-4 md:gap-6">
-          <figure className="mask-reveal relative overflow-hidden group col-span-1 mt-16">
-            <img src={img('stairs.jpg')} alt={t.story.thenT} className="grade w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-[1.4s]" />
-            <figcaption className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-background/90">
-              <span className="font-serif italic text-bronze text-2xl">{t.story.then}</span>
-              <p className="text-xs text-stone/70 mt-1">{t.story.thenT}</p>
-            </figcaption>
-          </figure>
-          <figure className="mask-reveal relative overflow-hidden group" style={d(200)}>
-            <img src={img('conference.jpg')} alt={t.story.nowT} className="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-[1.4s]" />
-            <figcaption className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-background/90">
-              <span className="font-serif italic text-stone text-2xl">{t.story.now}</span>
-              <p className="text-xs text-stone/70 mt-1">{t.story.nowT}</p>
-            </figcaption>
+        <div className="md:col-span-7 md:col-start-6 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <figure className="mask-reveal relative overflow-hidden group md:col-start-2" style={d(200)}>
+            <img src={img('conference.jpg')} alt={t.story.imageAlt} className="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-[1.4s]" />
           </figure>
         </div>
       </div>
