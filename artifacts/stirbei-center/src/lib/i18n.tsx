@@ -17,7 +17,7 @@ const dict = {
       { n: 'Lobby', d: 'Spațiu de 30 mp; foaierul original al casei a fost păstrat.' },
     ] },
     layouts: { eyebrow: '04 — Configurații', h: 'Aceeași sală, șase feluri de a te întâlni.', people: 'persoane', hint: 'Alege o configurație', items: { theatre: 'Teatru', classroom: 'Clasă', hollow: 'Pătrat', ushape: 'U', boardroom: 'Consiliu', reception: 'Recepție' } },
-    events: { eyebrow: '05 — Evenimente', h: 'Întâlniri și evenimente', items: [
+    events: { eyebrow: '05 — Evenimente', h: 'Întâlniri și evenimente', layoutNote: 'Exemplu de aranjare', items: [
       { n: 'Întâlniri de afaceri', d: 'Spațiu pentru întâlniri profesionale și negocierea contractelor.' },
       { n: 'Training', d: 'Sesiuni de training pentru echipe.' },
       { n: 'Lansări de produse', d: 'Prezentări de produse noi.' },
@@ -63,7 +63,7 @@ const dict = {
       { n: 'Lobby', d: 'A 30 sqm space; the house’s original foyer was preserved.' },
     ] },
     layouts: { eyebrow: '04 — Layouts', h: 'One room, six ways to meet.', people: 'people', hint: 'Pick a layout', items: { theatre: 'Theatre', classroom: 'Classroom', hollow: 'Hollow square', ushape: 'U-shape', boardroom: 'Boardroom', reception: 'Reception' } },
-    events: { eyebrow: '05 — Events', h: 'Meetings and events', items: [
+    events: { eyebrow: '05 — Events', h: 'Meetings and events', layoutNote: 'Example setup', items: [
       { n: 'Business meetings', d: 'For professional meetings and contract negotiations.' },
       { n: 'Training', d: 'Staff training sessions.' },
       { n: 'Product launches', d: 'Presentations of new products.' },

@@ -272,16 +272,34 @@ export function Layouts() {
 export function Events() {
   const { t } = useLang();
   const [hover, setHover] = useState(0);
-  const pics = ['interior-wide.jpg', 'facade-detail.jpg', 'architectural-courtyard.jpg', 'foyer.jpg', 'exterior.jpg'];
+  const pics = [
+    { src: 'https://www.stirbeicenter.ro/files/02_board.jpg', layout: 'boardroom', capacity: 16 },
+    { src: 'https://www.stirbeicenter.ro/files/02_classroom.jpg', layout: 'classroom', capacity: 35 },
+    { src: 'https://www.stirbeicenter.ro/files/02_theatre.jpg', layout: 'theatre', capacity: 54 },
+    { src: 'https://www.stirbeicenter.ro/files/02_recepcion.jpg', layout: 'reception', capacity: 100 },
+    { src: 'https://www.stirbeicenter.ro/files/02_ushape.jpg', layout: 'ushape', capacity: 18 },
+  ] as const;
+  const activePhoto = pics[hover];
+  const activeEvent = t.events.items[hover];
+  const caption = (
+    <span className="absolute inset-x-3 bottom-3 md:inset-x-4 md:bottom-4 border border-stone/15 bg-background/90 px-3 py-2.5 backdrop-blur-sm">
+      <span className="block text-sm font-medium text-stone">{activeEvent.n}</span>
+      <span className="mt-1 block font-mono text-[9px] md:text-[10px] uppercase tracking-[.12em] text-bronze">
+        {t.events.layoutNote}: {t.layouts.items[activePhoto.layout]} · {activePhoto.capacity} {t.layouts.people}
+      </span>
+    </span>
+  );
   return (
     <section id="events" className="relative bg-heraldic/25 border-y border-stone/10 py-20 md:py-28 scroll-mt-16 overflow-hidden">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7">
           <SectionHead eyebrow={t.events.eyebrow} h={t.events.h} />
-          <div className="lg:hidden relative mb-6 aspect-[16/9] overflow-hidden border border-bronze/30">
+          <div className="lg:hidden relative mb-6 aspect-[16/9] overflow-hidden border border-bronze/30 bg-background">
             {pics.map((p, i) => (
-              <img key={p} src={img(p)} alt="" className={`grade absolute inset-0 w-full h-full object-cover transition-all duration-700 ${hover === i ? 'opacity-100 scale-100' : 'opacity-0 scale-105'}`} />
+              <img key={p.src} src={p.src} alt="" className={`absolute inset-0 h-full w-full object-contain p-2 transition-all duration-700 ${hover === i ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'}`} />
             ))}
+            <span className="absolute right-3 top-3 font-mono text-[10px] text-stone/75">0{hover + 1} / 05</span>
+            {caption}
           </div>
           <ol>
             {t.events.items.map((e, i) => (
@@ -296,11 +314,12 @@ export function Events() {
           </ol>
         </div>
         <div className="hidden lg:block lg:col-span-5 relative">
-          <div className="sticky top-32 aspect-[3/4] overflow-hidden border border-bronze/30">
+          <div className="sticky top-32 aspect-[4/3] overflow-hidden border border-bronze/30 bg-background">
             {pics.map((p, i) => (
-              <img key={p} src={img(p)} alt="" className={`grade absolute inset-0 w-full h-full object-cover transition-all duration-700 ${hover === i ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`} />
+              <img key={p.src} src={p.src} alt="" className={`absolute inset-0 h-full w-full object-contain p-4 md:p-6 transition-all duration-700 ${hover === i ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'}`} />
             ))}
-            <span className="absolute bottom-4 left-4 font-mono text-xs text-stone">0{hover + 1} / 05</span>
+            <span className="absolute right-4 top-4 font-mono text-xs text-stone/75">0{hover + 1} / 05</span>
+            {caption}
           </div>
         </div>
       </div>
