@@ -25,7 +25,7 @@ export function Story() {
         </div>
         <div className="md:col-span-7 md:col-start-6">
           <figure className="mask-reveal relative overflow-hidden group" style={d(200)}>
-            <img src={img('conference.jpg')} alt={t.story.imageAlt} className="w-full aspect-[4/3] md:aspect-[5/4] object-cover group-hover:scale-[1.025] transition-transform duration-[1.4s]" />
+            <img src={img('interior-wide.jpg')} alt={t.story.imageAlt} className="w-full aspect-[4/3] md:aspect-[5/4] object-cover group-hover:scale-[1.025] transition-transform duration-[1.4s]" />
           </figure>
         </div>
       </div>
@@ -272,7 +272,7 @@ export function Layouts() {
 export function Events() {
   const { t } = useLang();
   const [hover, setHover] = useState(0);
-  const pics = ['conference.jpg', 'interior-wide.jpg', 'hero.jpg', 'lobby.jpg', 'exterior.jpg'];
+  const pics = ['interior-wide.jpg', 'facade-detail.jpg', 'architectural-courtyard.jpg', 'foyer.jpg', 'exterior.jpg'];
   return (
     <section id="events" className="relative bg-heraldic/25 border-y border-stone/10 py-20 md:py-28 scroll-mt-16 overflow-hidden">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10">
