@@ -24,8 +24,8 @@ export function Story() {
           <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
         </div>
         <div className="md:col-span-7 md:col-start-6">
-          <figure className="mask-reveal relative overflow-hidden group" style={d(200)}>
-            <img src={img('interior-wide.jpg')} alt={t.story.imageAlt} className="w-full aspect-[4/3] md:aspect-[5/4] object-cover group-hover:scale-[1.025] transition-transform duration-[1.4s]" />
+          <figure className="mask-reveal relative" style={d(200)}>
+            <img src={img('new-building.jpg')} alt={t.story.imageAlt} className="block w-full h-auto" />
           </figure>
         </div>
       </div>

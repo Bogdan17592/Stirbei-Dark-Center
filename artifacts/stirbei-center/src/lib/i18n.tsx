@@ -10,7 +10,7 @@ const dict = {
     hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Întâlniri', l2: 'cu altă', l3: 'perspectivă.', sub: 'Sala de conferințe se află într-o clădire din 1883, unde foaierul original a fost păstrat.', cta: 'Solicită o rezervare', scroll: 'Derulează', heritage: 'Arhitectură istorică · întâlniri contemporane' },
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
     ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
-    story: { eyebrow: '01 — Povestea', h: 'O clădire din 1883, adaptată întâlnirilor de azi.', p: 'Sala de conferințe se află în clădirea veche, modificată pentru spații de birouri moderne. Subsolul a fost extins, iar foaierul original al casei a fost păstrat.', imageAlt: 'Interiorul sălii de conferințe Știrbei Center' },
+    story: { eyebrow: '01 — Povestea', h: 'Două clădiri. Un singur Știrbei Center.', p: 'Știrbei Center reunește clădirea istorică din 1883 și clădirea nouă. În cea veche, foaierul original a fost păstrat, iar sala de conferințe este adaptată întâlnirilor de azi.', imageAlt: 'Clădirea nouă Știrbei Center, alături de clădirea istorică' },
     spaces: { eyebrow: '03 — Spații', h: 'O sală, un lobby și un hol.', sqm: 'mp', items: [
       { n: 'Sala de conferințe', d: 'Pentru întâlniri de business, negocieri, prezentări și training.' },
       { n: 'Hol', d: 'Spațiu de 50 mp, alături de sala principală.' },
@@ -56,7 +56,7 @@ const dict = {
     hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Meet in', l2: 'a new', l3: 'light.', sub: 'The conference room is in a building dating to 1883, with the original foyer preserved.', cta: 'Request a reservation', scroll: 'Scroll', heritage: 'Historic architecture · contemporary gatherings' },
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
     ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
-    story: { eyebrow: '01 — Story', h: 'An 1883 building adapted for today’s meetings.', p: 'The conference room is in the old building, modified to accommodate modern office spaces. The cellar was expanded, and the original foyer of the house was preserved.', imageAlt: 'Interior of the Știrbei Center conference room' },
+    story: { eyebrow: '01 — Story', h: 'Two buildings. One Știrbei Center.', p: 'Știrbei Center brings together the historic 1883 building and the new building. In the older building, the original foyer has been preserved, and the conference room has been adapted for today’s meetings.', imageAlt: 'The new Știrbei Center building beside the historic building' },
     spaces: { eyebrow: '03 — Spaces', h: 'One room, a lobby and a hall.', sqm: 'sqm', items: [
       { n: 'Conference room', d: 'For business meetings, negotiations, presentations and training.' },
       { n: 'Hall', d: 'A 50 sqm space alongside the main room.' },
