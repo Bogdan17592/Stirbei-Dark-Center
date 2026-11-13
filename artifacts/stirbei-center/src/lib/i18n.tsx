@@ -11,10 +11,10 @@ const dict = {
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
     ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
     story: { eyebrow: '01 — Povestea', h: 'Un spațiu pentru întâlniri și idei.', p: 'Știrbei Center reunește clădirea istorică din 1883 și clădirea nouă. În cea veche, foaierul original a fost păstrat, iar sala de conferințe este adaptată întâlnirilor de azi.', imageAlt: 'Clădirea nouă Știrbei Center, alături de clădirea istorică' },
-    spaces: { eyebrow: '03 — Spații și configurări', h: 'Un spațiu, mai multe configurații.', sqm: 'mp', items: [
-      { n: 'Sala de conferințe', d: 'Pentru întâlniri de business, negocieri, prezentări și training.' },
-      { n: 'Hol', d: 'Spațiu de 50 mp, alături de sala principală.' },
-      { n: 'Lobby', d: 'Spațiu de 30 mp; foaierul original al casei a fost păstrat.' },
+    spaces: { eyebrow: '03 — Spații și configurări', h: 'Spații descrise exact, în plan și imagini.', sqm: 'mp', planLabel: 'Planul oficial al spațiilor', planAlt: 'Plan oficial etichetat cu sala, lobby-ul și holul Știrbei Center', items: [
+      { n: 'Sala de conferințe', sqm: 90, d: 'Pentru întâlniri de business, negocieri, prezentări și training.' },
+      { n: 'Lobby', sqm: 30, d: 'Foaierul original al casei a fost păstrat.' },
+      { n: 'Hol', sqm: 50, d: 'Spațiu de circulație alăturat sălii principale.' },
     ] },
     layouts: { capacityLabel: 'Capacitatea după aranjare', people: 'persoane', hint: 'Alege o configurație', items: { theatre: 'Teatru', classroom: 'Clasă', hollow: 'Pătrat', ushape: 'U', boardroom: 'Consiliu', reception: 'Recepție' } },
     events: { eyebrow: '04 — Evenimente', h: 'Întâlniri și evenimente', layoutNote: 'Exemplu de aranjare', items: [
@@ -57,10 +57,10 @@ const dict = {
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
     ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
     story: { eyebrow: '01 — Story', h: 'A space for ideas and meetings.', p: 'Știrbei Center brings together the historic 1883 building and the new building. In the older building, the original foyer has been preserved, and the conference room has been adapted for today’s meetings.', imageAlt: 'The new Știrbei Center building beside the historic building' },
-    spaces: { eyebrow: '03 — Spaces & setups', h: 'One space, multiple setups.', sqm: 'sqm', items: [
-      { n: 'Conference room', d: 'For business meetings, negotiations, presentations and training.' },
-      { n: 'Hall', d: 'A 50 sqm space alongside the main room.' },
-      { n: 'Lobby', d: 'A 30 sqm space; the house’s original foyer was preserved.' },
+    spaces: { eyebrow: '03 — Spaces & setups', h: 'Spaces shown as they are.', sqm: 'sqm', planLabel: 'Official floor plan', planAlt: 'Official floor plan labeling the Știrbei Center room, lobby and hall', items: [
+      { n: 'Conference room', sqm: 90, d: 'For business meetings, negotiations, presentations and training.' },
+      { n: 'Lobby', sqm: 30, d: 'The original foyer of the house has been preserved.' },
+      { n: 'Hall', sqm: 50, d: 'Circulation space alongside the main room.' },
     ] },
     layouts: { capacityLabel: 'Capacity by setup', people: 'people', hint: 'Choose a setup', items: { theatre: 'Theatre', classroom: 'Classroom', hollow: 'Hollow square', ushape: 'U-shape', boardroom: 'Boardroom', reception: 'Reception' } },
     events: { eyebrow: '04 — Events', h: 'Meetings and events', layoutNote: 'Example setup', items: [
