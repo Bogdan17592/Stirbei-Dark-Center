@@ -2,6 +2,7 @@ import { ArrowUp, ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
 import { img } from './Header';
 import { BrandMark } from './BrandMark';
+import { NavLink, navItems } from './NavLink';
 
 const MAP_Q = encodeURIComponent('Strada Știrbei Vodă 104-106, Sector 1, București');
 
@@ -13,7 +14,7 @@ export function Contact() {
     { icon: MapPin, label: t.contact.visit, value: t.contact.address, href: `https://www.google.com/maps/search/?api=1&query=${MAP_Q}`, id: 'map', ext: true },
   ];
   return (
-    <section id="contact" className="relative overflow-hidden scroll-mt-16">
+    <section id="contact" className="relative overflow-hidden scroll-mt-16 pt-16 md:pt-20">
       <img src={img('exterior.jpg')} alt="" className="grade absolute inset-0 w-full h-full object-cover opacity-25" />
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
       <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28">
@@ -42,12 +43,19 @@ export function Footer() {
   const { t } = useLang();
   return (
     <footer className="border-t border-stone/10">
+      <nav aria-label="Footer" className="mx-auto max-w-[1400px] px-5 md:px-10 pt-12 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 border-b border-stone/10 pb-10">
+        {navItems.map((item) => (
+          <NavLink key={item.key} item={item} testId={`link-footer-${item.key}`} className="group inline-flex items-center gap-2 text-sm text-stone/60 hover:text-stone transition-colors" activeClassName="text-bronze">
+            <span className="h-px w-3 bg-bronze/50 transition-all duration-500 group-hover:w-6 group-hover:bg-bronze" />{t.nav[item.key]}
+          </NavLink>
+        ))}
+      </nav>
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 py-10 flex flex-col md:flex-row gap-6 md:items-center justify-between">
         <div className="flex items-center gap-4">
           <BrandMark size="footer" />
           <p className="text-sm text-stone/55">&copy; {new Date().getFullYear()} {t.footer.rights}</p>
         </div>
-        <a href="#top" className="inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-bronze" data-testid="link-back-top"><ArrowUp className="w-3.5 h-3.5" />{t.footer.top}</a>
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })} className="group inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-bronze transition-colors" data-testid="link-back-top"><ArrowUp className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5" />{t.footer.top}</button>
       </div>
     </footer>
   );

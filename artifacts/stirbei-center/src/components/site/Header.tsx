@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 import { useLang, type Lang } from '@/lib/i18n';
+import { NavLink, navItems } from './NavLink';
 import { BrandMark } from './BrandMark';
 
 export const img = (f: string) => `${import.meta.env.BASE_URL}images/${f}`;
-const ids = ['story', 'process', 'spaces', 'events', 'gallery', 'booking', 'faq', 'contact'] as const;
 
 function LangSwitch({ testPrefix }: { testPrefix: string }) {
   const { lang, setLang, t } = useLang();
@@ -22,6 +23,8 @@ export function Header() {
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [location] = useLocation();
+  useEffect(() => setOpen(false), [location]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
     on(); window.addEventListener('scroll', on, { passive: true });
@@ -40,12 +43,17 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] bg-bronze text-background px-3 py-2">{t.skip}</a>
       <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl border-b border-stone/10 transition-all duration-300 ${scrolled ? 'bg-background/90 py-2.5 md:py-3' : 'bg-background/75 py-3 md:py-4'}`}>
         <div className="mx-auto max-w-[1400px] px-5 md:px-10 flex items-center justify-between gap-6">
-          <a href="#top" className="flex items-center gap-3 group" data-testid="link-home">
+          <Link href="/" onClick={() => location === '/' && window.scrollTo({ top: 0 })} className="flex items-center gap-3 group" data-testid="link-home">
             <BrandMark />
-          </a>
+          </Link>
           <nav className="hidden lg:flex items-center gap-5 text-[11px] font-medium tracking-[.025em] text-stone/70">
-            {ids.map((id) => (
-              <a key={id} href={`#${id}`} className="link-line hover:text-stone pb-0.5" data-testid={`link-nav-${id}`}>{t.nav[id]}</a>
+            {navItems.map((item, i) => (
+              <span key={item.key} className="flex items-center gap-5">
+                {i === 5 && <span aria-hidden className="h-3 w-px bg-stone/20" />}
+                <NavLink item={item} testId={`link-nav-${item.key}`}
+                  className={`link-line pb-0.5 transition-colors hover:text-stone ${item.key === 'coworking' ? 'text-bronze hover:text-bronze' : ''}`}
+                  activeClassName="!text-stone [background-size:100%_1px]">{t.nav[item.key]}</NavLink>
+              </span>
             ))}
           </nav>
           <div className="flex items-center gap-3">
@@ -63,11 +71,12 @@ export function Header() {
             <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="p-2 -mr-2" data-testid="button-menu-close"><X className="w-6 h-6" /></button>
           </div>
           <nav className="flex-1 flex flex-col justify-center gap-2">
-            {ids.map((id, i) => (
-              <a key={id} href={`#${id}`} onClick={() => setOpen(false)} style={{ ['--d' as string]: `${i * 60}ms` }}
-                className="rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors" data-testid={`link-mobile-${id}`}>
-                <span className="font-mono text-xs text-bronze align-top mr-3">0{i + 1}</span>{t.nav[id]}
-              </a>
+            {navItems.map((item, i) => (
+              <NavLink key={item.key} item={item} onClick={() => setOpen(false)} style={{ ['--d' as string]: `${i * 50}ms` }} testId={`link-mobile-${item.key}`}
+                className={`rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors ${i === 5 ? 'mt-4 pt-4 border-t border-stone/10' : ''}`}
+                activeClassName="text-bronze italic">
+                <span className="font-mono text-xs text-bronze align-top mr-3">0{i + 1}</span>{t.nav[item.key]}
+              </NavLink>
             ))}
           </nav>
           <LangSwitch testPrefix="mobile" />

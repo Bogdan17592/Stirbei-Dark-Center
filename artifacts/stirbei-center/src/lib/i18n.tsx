@@ -5,7 +5,47 @@ export type Lang = 'ro' | 'en';
 const dict = {
   ro: {
     title: 'Știrbei Center — Centru de conferințe în clădire din 1883, București',
-    nav: { story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', events: 'Evenimente', gallery: 'Galerie', booking: 'Rezervări', faq: 'Întrebări', contact: 'Contact' },
+    meta: {
+      home: { title: 'Știrbei Center — Centru de conferințe în clădire din 1883, București', desc: 'Sală de conferințe de 90 mp într-o clădire din 1883 pe Strada Știrbei Vodă, București. Configurații pentru 16–100 de persoane.' },
+      gallery: { title: 'Galerie — Știrbei Center, București', desc: 'Fotografii cu fațada, foaierul original, sala de conferințe și detaliile arhitecturale ale Știrbei Center.' },
+      contact: { title: 'Contact — Știrbei Center, Strada Știrbei Vodă 104–106', desc: 'Telefon, e-mail și indicații pentru Știrbei Center, Strada Știrbei Vodă 104–106, Sector 1, București.' },
+      coworking: { title: 'Co-working — Știrbei Center, București', desc: 'Spații de lucru în clădirea Știrbei Center din București. Trimite prin e-mail o cerere de rezervare; echipa confirmă disponibilitatea.' },
+    },
+    pages: { home: 'Acasă', coworking: 'Co-working', venue: 'Sala de conferințe' },
+    cw: {
+      kicker: 'Co-working · Strada Știrbei Vodă 104–106',
+      l1: 'Lucrează', l2: 'printre', l3: 'nivele de lumină.',
+      sub: 'Știrbei Center găzduiește și spații pentru lucru zilnic, în aceeași adresă cu sala de conferințe. Trimite o cerere, iar echipa îți răspunde cu disponibilitatea.',
+      cta: 'Solicită o rezervare', seeFloors: 'Vezi spațiile',
+      introEyebrow: '01 — Spațiul', introH: 'Lumină naturală, ferestre largi, aceeași adresă istorică.',
+      introP: 'Fotografiile de mai jos arată zonele comune și nivelurile clădirii. Pentru detalii despre spațiile disponibile la data dorită, scrie-ne — echipa Știrbei Center îți răspunde direct.',
+      floorsEyebrow: '02 — Niveluri', floorsH: 'Patru perspective asupra clădirii.',
+      floors: [
+        { k: 'Zona comună', n: 'Scara comună', d: 'Galeria circulară și scara care leagă nivelurile.', alt: 'Zona comună cu scara circulară și balustradă din sticlă' },
+        { k: 'Etaj 5', n: 'Etajul 5', d: 'Spațiu deschis cu ferestre pe mai multe laturi.', alt: 'Spațiu deschis la etajul 5, cu ferestre largi' },
+        { k: 'Etaj 6', n: 'Etajul 6', d: 'Spațiu deschis, cu scara metalică spre nivelul superior.', alt: 'Spațiu deschis la etajul 6, cu scară metalică' },
+        { k: 'Parter', n: 'Parterul', d: 'Plafon curb și lumină din ambele direcții.', alt: 'Parterul cu plafon curb și ferestre mari' },
+      ],
+      stepsEyebrow: '03 — Cum funcționează', stepsH: 'O cerere, nu o confirmare.',
+      steps: [
+        { title: 'Completează formularul', body: 'Data dorită, numărul de persoane și orice detaliu util.' },
+        { title: 'Trimite e-mailul', body: 'Formularul pregătește un e-mail în aplicația ta. Cererea pleacă doar când apeși Trimite.' },
+        { title: 'Echipa confirmă', body: 'Știrbei Center îți răspunde cu disponibilitatea și detaliile.' },
+      ],
+      formEyebrow: '04 — Cerere de rezervare co-working', formH: 'Rezervă un loc de lucru.',
+      formP: 'Completează detaliile. Vom pregăti un e-mail către echipa Știrbei Center pe care trebuie să-l trimiți tu din aplicația de e-mail.',
+      fields: { name: 'Nume', email: 'E-mail', phone: 'Telefon', date: 'Data dorită', people: 'Număr de persoane', message: 'Mesaj' },
+      placeholders: { name: 'Numele tău', email: 'nume@companie.ro', phone: '+40 ...', people: 'De exemplu, 3', message: 'Pentru cât timp, ce program, ce îți trebuie' },
+      errors: { nameRequired: 'Introdu numele tău.', nameShort: 'Numele trebuie să aibă cel puțin 2 caractere.', emailRequired: 'Introdu adresa de e-mail.', emailInvalid: 'Adresa de e-mail nu pare validă.', phoneInvalid: 'Numărul de telefon nu pare valid.', dateRequired: 'Alege data dorită.', datePast: 'Data nu poate fi în trecut.', peopleRequired: 'Indică numărul de persoane.', peopleInvalid: 'Introdu un număr întreg, cel puțin 1.', messageRequired: 'Scrie un mesaj scurt.', messageShort: 'Mesajul trebuie să aibă cel puțin 10 caractere.', messageLong: 'Mesajul poate avea cel mult 1500 de caractere.' },
+      disclaimer: 'Aceasta este o cerere prin e-mail, nu o rezervare confirmată. Disponibilitatea este confirmată de echipa Știrbei Center.',
+      submit: 'Pregătește e-mailul',
+      mailSubject: 'Cerere rezervare co-working — Știrbei Center',
+      sentH: 'E-mailul este pregătit.',
+      sentP: 'Verifică aplicația ta de e-mail și apasă Trimite. Cererea nu ajunge la noi până atunci. După primire, echipa confirmă disponibilitatea.',
+      sentRetry: 'Nu s-a deschis aplicația? Scrie direct la',
+      again: 'Deschide din nou e-mailul', edit: 'Modifică cererea',
+    },
+    nav: { coworking: 'Co-working', story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', events: 'Evenimente', gallery: 'Galerie', booking: 'Rezervări', faq: 'Întrebări', contact: 'Contact' },
     menu: 'Meniu', close: 'Închide', langLabel: 'Limba', skip: 'Sari la conținut',
     hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Întâlniri', l2: 'cu altă', l3: 'perspectivă.', sub: 'Sala de conferințe se află într-o clădire din 1883, unde foaierul original a fost păstrat.', cta: 'Solicită o rezervare', scroll: 'Derulează', heritage: 'Arhitectură istorică · întâlniri contemporane' },
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
@@ -51,7 +91,47 @@ const dict = {
   },
   en: {
     title: 'Știrbei Center — Conference venue in an 1883 building, Bucharest',
-    nav: { story: 'Story', process: 'How it works', spaces: 'Spaces', events: 'Events', gallery: 'Gallery', booking: 'Reservations', faq: 'FAQ', contact: 'Contact' },
+    meta: {
+      home: { title: 'Știrbei Center — Conference venue in an 1883 building, Bucharest', desc: 'A 90 sqm conference room in an 1883 building on Știrbei Vodă Street, Bucharest. Setups for 16–100 people.' },
+      gallery: { title: 'Gallery — Știrbei Center, Bucharest', desc: 'Photos of the facade, the original foyer, the conference room and architectural details of Știrbei Center.' },
+      contact: { title: 'Contact — Știrbei Center, 104–106 Știrbei Vodă Street', desc: 'Phone, email and directions for Știrbei Center, 104–106 Știrbei Vodă Street, Sector 1, Bucharest.' },
+      coworking: { title: 'Co-working — Știrbei Center, Bucharest', desc: 'Workspaces in the Știrbei Center building in Bucharest. Send a reservation request by email; the team confirms availability.' },
+    },
+    pages: { home: 'Home', coworking: 'Co-working', venue: 'Conference room' },
+    cw: {
+      kicker: 'Co-working · 104–106 Știrbei Vodă Street',
+      l1: 'Work', l2: 'between', l3: 'levels of light.',
+      sub: 'Știrbei Center also hosts spaces for everyday work, at the same address as the conference room. Send a request and the team will reply with availability.',
+      cta: 'Request a reservation', seeFloors: 'See the spaces',
+      introEyebrow: '01 — The space', introH: 'Natural light, wide windows, the same historic address.',
+      introP: 'The photos below show the common areas and the floors of the building. For details on what is available on your date, write to us and the Știrbei Center team will reply directly.',
+      floorsEyebrow: '02 — Levels', floorsH: 'Four views of the building.',
+      floors: [
+        { k: 'Common area', n: 'Common staircase', d: 'The circular gallery and the stair linking the floors.', alt: 'Common area with circular staircase and glass balustrade' },
+        { k: 'Floor 5', n: 'Floor 5', d: 'Open space with windows on several sides.', alt: 'Open space on floor 5 with wide windows' },
+        { k: 'Floor 6', n: 'Floor 6', d: 'Open space, with a metal stair to the level above.', alt: 'Open space on floor 6 with a metal staircase' },
+        { k: 'Ground floor', n: 'Ground floor', d: 'A curved ceiling and light from both directions.', alt: 'Ground floor with curved ceiling and large windows' },
+      ],
+      stepsEyebrow: '03 — How it works', stepsH: 'A request, not a confirmation.',
+      steps: [
+        { title: 'Fill in the form', body: 'Requested date, number of people and any useful detail.' },
+        { title: 'Send the email', body: 'The form prepares an email in your app. The request only leaves when you press Send.' },
+        { title: 'The team confirms', body: 'Știrbei Center replies with availability and details.' },
+      ],
+      formEyebrow: '04 — Co-working reservation request', formH: 'Request a workspace.',
+      formP: 'Fill in the details. We will prepare an email to the Știrbei Center team, which you then send from your email app.',
+      fields: { name: 'Name', email: 'Email', phone: 'Phone', date: 'Requested date', people: 'Number of people', message: 'Message' },
+      placeholders: { name: 'Your name', email: 'name@company.com', phone: '+40 ...', people: 'For example, 3', message: 'How long, what schedule, what you need' },
+      errors: { nameRequired: 'Enter your name.', nameShort: 'Name must be at least 2 characters.', emailRequired: 'Enter your email address.', emailInvalid: 'This email address does not look valid.', phoneInvalid: 'This phone number does not look valid.', dateRequired: 'Choose a requested date.', datePast: 'The date cannot be in the past.', peopleRequired: 'Enter the number of people.', peopleInvalid: 'Enter a whole number, at least 1.', messageRequired: 'Write a short message.', messageShort: 'Message must be at least 10 characters.', messageLong: 'Message can be at most 1500 characters.' },
+      disclaimer: 'This is an email request, not a confirmed reservation. Availability is confirmed by the Știrbei Center team.',
+      submit: 'Prepare the email',
+      mailSubject: 'Co-working reservation request — Știrbei Center',
+      sentH: 'Your email is ready.',
+      sentP: 'Check your email app and press Send. We do not receive the request until then. Once it arrives, the team confirms availability.',
+      sentRetry: 'App did not open? Write directly to',
+      again: 'Open the email again', edit: 'Edit the request',
+    },
+    nav: { coworking: 'Co-working', story: 'Story', process: 'How it works', spaces: 'Spaces', events: 'Events', gallery: 'Gallery', booking: 'Reservations', faq: 'FAQ', contact: 'Contact' },
     menu: 'Menu', close: 'Close', langLabel: 'Language', skip: 'Skip to content',
     hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Meet in', l2: 'a new', l3: 'light.', sub: 'The conference room is in a building dating to 1883, with the original foyer preserved.', cta: 'Request a reservation', scroll: 'Scroll', heritage: 'Historic architecture · contemporary gatherings' },
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
@@ -107,9 +187,20 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try { localStorage.setItem('stirbei-lang', lang); } catch { /* ignore */ }
     document.documentElement.lang = lang;
-    document.title = dict[lang].title;
   }, [lang]);
   return <Ctx.Provider value={{ lang, t: dict[lang] as Dict, setLang }}>{children}</Ctx.Provider>;
 }
 
 export const useLang = () => useContext(Ctx);
+
+export type PageKey = keyof Dict['meta'];
+export function usePageMeta(page: PageKey) {
+  const { t } = useLang();
+  useEffect(() => {
+    const m = t.meta[page];
+    document.title = m.title;
+    let el = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!el) { el = document.createElement('meta'); el.name = 'description'; document.head.appendChild(el); }
+    el.content = m.desc;
+  }, [t, page]);
+}
