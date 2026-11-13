@@ -130,6 +130,15 @@ input, select, textarea { color-scheme: dark; }
   text-transform: uppercase;
 }
 
+.booking-choice {
+  color-scheme: dark;
+  accent-color: hsl(var(--bronze));
+}
+.booking-panel {
+  background: linear-gradient(145deg, hsl(var(--card) / .94), hsl(var(--background) / .92));
+  box-shadow: 0 28px 90px hsl(218 25% 2% / .28);
+}
+
 .reveal { opacity: 1; transform: translateY(10px); transition: transform 700ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
 .reveal.in { transform: none; }
 .mask-reveal { clip-path: none; }

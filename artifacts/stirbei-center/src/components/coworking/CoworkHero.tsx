@@ -22,7 +22,7 @@ export function CoworkHero() {
           </h1>
           <p className="rise mt-8 max-w-lg text-lg font-light text-stone/70" style={d(340)}>{t.cw.sub}</p>
           <div className="rise mt-9 flex flex-wrap items-center gap-6" style={d(400)}>
-            <a href="#request" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-semibold tracking-wide hover:bg-stone transition-colors" data-testid="button-cowork-hero-cta">
+            <a href="#booking" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-semibold tracking-wide hover:bg-stone transition-colors" data-testid="button-cowork-hero-cta">
               {t.cw.cta}<ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             <a href="#floors" className="group inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone transition-colors" data-testid="link-cowork-floors">

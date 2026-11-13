@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: coworking
+    description: Co-working availability and reservations
 paths:
   /healthz:
     get:
@@ -24,6 +26,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /coworking/availability:
+    get:
+      operationId: getCoworkingAvailability
+      tags: [coworking]
+      summary: Check co-working capacity for a time range
+      parameters:
+        - name: startLocal
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 16
+            pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+        - name: endLocal
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 16
+            pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+        - name: people
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 30
+      responses:
+        "200":
+          description: Capacity for the selected time range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingAvailabilityResponse"
+        "400":
+          description: Invalid time range or party size
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/reservations:
+    post:
+      operationId: createCoworkingReservation
+      tags: [coworking]
+      summary: Confirm a co-working reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoworkingReservationInput"
+      responses:
+        "201":
+          description: Reservation confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingReservation"
+        "400":
+          description: Invalid reservation details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Not enough capacity for the selected time range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingCapacityConflict"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +105,77 @@ components:
           type: string
       required:
         - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    CoworkingReservationInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        startLocal:
+          type: string
+          maxLength: 16
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+        endLocal:
+          type: string
+          maxLength: 16
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
+        people:
+          type: integer
+          minimum: 1
+          maximum: 30
+      required: [name, email, startLocal, endLocal, people]
+    CoworkingReservation:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        people:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, startAt, endAt, people, createdAt]
+    CoworkingAvailabilityResponse:
+      type: object
+      properties:
+        available:
+          type: boolean
+        remainingPlaces:
+          type: integer
+          minimum: 0
+          maximum: 30
+        requestedPeople:
+          type: integer
+          minimum: 1
+          maximum: 30
+      required: [available, remainingPlaces, requestedPeople]
+    CoworkingCapacityConflict:
+      type: object
+      properties:
+        error:
+          type: string
+        remainingPlaces:
+          type: integer
+          minimum: 0
+          maximum: 30
+      required: [error, remainingPlaces]
 

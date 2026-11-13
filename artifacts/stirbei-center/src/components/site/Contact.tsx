@@ -19,7 +19,7 @@ export function Contact() {
       <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
       <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28">
         <p className="eyebrow reveal">{t.contact.eyebrow}</p>
-        <h2 className="reveal font-serif font-light text-5xl md:text-8xl leading-[.95] tracking-tight mt-6 max-w-5xl" style={{ ['--d' as string]: '120ms' }}>{t.contact.h}</h2>
+        <h2 className="reveal font-serif font-light text-4xl md:text-6xl leading-[1.05] tracking-tight mt-6 max-w-5xl" style={{ ['--d' as string]: '120ms' }}>{t.contact.h}</h2>
         <div className="mt-10 md:mt-14 border-t border-stone/15">
           {rows.map((r, i) => (
             <a key={r.id} href={r.href} {...(r.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} data-testid={`link-contact-${r.id}`}

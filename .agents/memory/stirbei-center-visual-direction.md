@@ -26,3 +26,9 @@ The co-working spaces shown are on floors 3 and 4, not floors 5 and 6.
 **Why:** The user corrected the floor numbers.
 
 **How to apply:** Use floors 3 and 4 in co-working copy and image labels; do not infer floor numbers from old image filenames.
+
+Co-working reservations are available every day at any time, need at least one hour, and allow up to 30 people at once. The booking flow should follow Regus’s date/time/party-size and immediate-confirmation pattern without copying its branding, copy, or assets.
+
+**Why:** The user specified the availability rules and asked to use Regus as the booking-flow reference.
+
+**How to apply:** Show Bucharest-local times, enforce one-hour minimums and overlapping capacity server-side, and confirm only after the reservation is saved. Do not claim an email confirmation is sent.

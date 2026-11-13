@@ -57,22 +57,3 @@ export function CoworkFloors() {
     </section>
   );
 }
-
-export function CoworkSteps() {
-  const { t } = useLang();
-  return (
-    <section className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28">
-      <SectionHead eyebrow={t.cw.stepsEyebrow} h={t.cw.stepsH} />
-      <ol className="grid md:grid-cols-3 border-t border-stone/15">
-        {t.cw.steps.map((s, i) => (
-          <li key={s.title} className="reveal group relative border-b md:border-b-0 md:border-r last:border-r-0 border-stone/15 py-8 md:pr-8 md:mr-8" style={{ ['--d' as string]: `${i * 100}ms` }}>
-            <span className="absolute top-0 left-0 h-px w-0 bg-bronze transition-all duration-700 group-hover:w-full" />
-            <span className="font-serif text-6xl font-light outline-type leading-none">0{i + 1}</span>
-            <h3 className="mt-6 font-serif text-2xl md:text-3xl font-light group-hover:text-bronze transition-colors">{s.title}</h3>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone/65">{s.body}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
