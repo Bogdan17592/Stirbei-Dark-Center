@@ -5,19 +5,19 @@ export type Lang = 'ro' | 'en';
 const dict = {
   ro: {
     title: 'Știrbei Center — Centru de conferințe în clădire din 1883, București',
-    nav: { story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', layouts: 'Configurații', events: 'Evenimente', gallery: 'Galerie', booking: 'Rezervări', faq: 'Întrebări', contact: 'Contact' },
+    nav: { story: 'Povestea', process: 'Cum funcționează', spaces: 'Spații', events: 'Evenimente', gallery: 'Galerie', booking: 'Rezervări', faq: 'Întrebări', contact: 'Contact' },
     menu: 'Meniu', close: 'Închide', langLabel: 'Limba', skip: 'Sari la conținut',
     hero: { kicker: 'Strada Știrbei Vodă 104–106 · București', l1: 'Întâlniri', l2: 'cu altă', l3: 'perspectivă.', sub: 'Sala de conferințe se află într-o clădire din 1883, unde foaierul original a fost păstrat.', cta: 'Solicită o rezervare', scroll: 'Derulează', heritage: 'Arhitectură istorică · întâlniri contemporane' },
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
     ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
     story: { eyebrow: '01 — Povestea', h: 'Un spațiu pentru întâlniri și idei.', p: 'Știrbei Center reunește clădirea istorică din 1883 și clădirea nouă. În cea veche, foaierul original a fost păstrat, iar sala de conferințe este adaptată întâlnirilor de azi.', imageAlt: 'Clădirea nouă Știrbei Center, alături de clădirea istorică' },
-    spaces: { eyebrow: '03 — Spații', h: 'O sală, un lobby și un hol.', sqm: 'mp', items: [
+    spaces: { eyebrow: '03 — Spații și configurări', h: 'Un spațiu, mai multe configurații.', sqm: 'mp', items: [
       { n: 'Sala de conferințe', d: 'Pentru întâlniri de business, negocieri, prezentări și training.' },
       { n: 'Hol', d: 'Spațiu de 50 mp, alături de sala principală.' },
       { n: 'Lobby', d: 'Spațiu de 30 mp; foaierul original al casei a fost păstrat.' },
     ] },
-    layouts: { eyebrow: '04 — Configurații', h: 'Aceeași sală, șase feluri de a te întâlni.', people: 'persoane', hint: 'Alege o configurație', items: { theatre: 'Teatru', classroom: 'Clasă', hollow: 'Pătrat', ushape: 'U', boardroom: 'Consiliu', reception: 'Recepție' } },
-    events: { eyebrow: '05 — Evenimente', h: 'Întâlniri și evenimente', layoutNote: 'Exemplu de aranjare', items: [
+    layouts: { capacityLabel: 'Capacitatea după aranjare', people: 'persoane', hint: 'Alege o configurație', items: { theatre: 'Teatru', classroom: 'Clasă', hollow: 'Pătrat', ushape: 'U', boardroom: 'Consiliu', reception: 'Recepție' } },
+    events: { eyebrow: '04 — Evenimente', h: 'Întâlniri și evenimente', layoutNote: 'Exemplu de aranjare', items: [
       { n: 'Întâlniri de afaceri', d: 'Spațiu pentru întâlniri profesionale și negocierea contractelor.' },
       { n: 'Training', d: 'Sesiuni de training pentru echipe.' },
       { n: 'Lansări de produse', d: 'Prezentări de produse noi.' },
@@ -30,7 +30,7 @@ const dict = {
       { title: 'Contactează echipa', body: 'Pentru disponibilitate și detalii despre servicii, discută direct cu Știrbei Center.' },
     ] },
     booking: {
-      eyebrow: '07 — Cerere de rezervare', h: 'Spune-ne ce ai în minte.', p: 'Trimite data, tipul evenimentului și numărul estimat de invitați. Pentru disponibilitate și detalii, contactează direct echipa Știrbei Center.', direct: 'Preferi să scrii direct?', optional: 'opțional',
+      eyebrow: '06 — Cerere de rezervare', h: 'Spune-ne ce ai în minte.', p: 'Trimite data, tipul evenimentului și numărul estimat de invitați. Pentru disponibilitate și detalii, contactează direct echipa Știrbei Center.', direct: 'Preferi să scrii direct?', optional: 'opțional',
       fields: { name: 'Nume', email: 'E-mail', phone: 'Telefon', eventType: 'Tipul evenimentului', date: 'Data dorită', guests: 'Număr de invitați', message: 'Mesaj scurt' },
       placeholders: { name: 'Numele tău', email: 'nume@companie.ro', phone: '+40 ...', eventType: 'Alege tipul evenimentului', guests: 'De exemplu, 24', message: 'Detalii utile despre program, format sau cerințe speciale' },
       eventTypes: ['Întâlnire de afaceri', 'Training', 'Lansare de produs', 'Eveniment privat', 'Conferință de presă', 'Alt tip de eveniment'],
@@ -38,32 +38,32 @@ const dict = {
       mailHint: 'Butonul pregătește un e-mail cu detaliile completate. Verifică-l și apasă Trimite în aplicația ta de e-mail pentru a ne transmite solicitarea.',
       mailSubject: 'Solicitare de rezervare — Știrbei Center', cta: 'Pregătește solicitarea',
     },
-    faq: { eyebrow: '08 — Întrebări frecvente', h: 'Înainte să ne scrii', items: [
+    faq: { eyebrow: '07 — Întrebări frecvente', h: 'Înainte să ne scrii', items: [
       { q: 'Ce tipuri de evenimente găzduiți?', a: 'Spațiile sunt potrivite pentru întâlniri de afaceri, traininguri, lansări de produs, evenimente private și conferințe de presă.' },
       { q: 'Care este capacitatea sălii?', a: 'Sala are capacitate de 54 în format teatru, 35 în clasă, 24 în pătrat, 18 în U și 16 în consiliu. Configurația de recepție este listată pentru 100 de persoane.' },
       { q: 'Unde se află Știrbei Center?', a: 'Ne găsești pe Strada Știrbei Vodă 104–106, Sector 1, București.' },
       { q: 'Cum aflu prețul și disponibilitatea?', a: 'Pentru informații despre preț și disponibilitatea datei, contactează direct echipa Știrbei Center.' },
     ] },
-    gallery: { eyebrow: '06 — Galerie', h: 'Privește înăuntru', open: 'Deschide imaginea', prev: 'Imaginea anterioară', next: 'Imaginea următoare', dialog: 'Galerie foto', of: 'din', alts: ['Fațada Știrbei Center', 'Interiorul sălii de conferințe', 'Detalii arhitecturale', 'Clădirea dinspre stradă', 'Intrarea în clădire seara', 'Lobby', 'Scara', 'Foaierul original', 'Clădirea iluminată seara', 'Structura interioară a acoperișului', 'Hol interior', 'Detaliu de scară'] },
-    contact: { eyebrow: '09 — Contact', h: 'Hai să vorbim despre evenimentul tău.', call: 'Sună', write: 'Scrie', visit: 'Vizitează', directions: 'Indicații de orientare', openMap: 'Deschide în Google Maps', address: 'Strada Știrbei Vodă 104–106, Sector 1, București' },
+    gallery: { eyebrow: '05 — Galerie', h: 'Privește înăuntru', open: 'Deschide imaginea', prev: 'Imaginea anterioară', next: 'Imaginea următoare', dialog: 'Galerie foto', of: 'din', alts: ['Fațada Știrbei Center', 'Interiorul sălii de conferințe', 'Detalii arhitecturale', 'Clădirea dinspre stradă', 'Intrarea în clădire seara', 'Lobby', 'Scara', 'Foaierul original', 'Clădirea iluminată seara', 'Structura interioară a acoperișului', 'Hol interior', 'Detaliu de scară'] },
+    contact: { eyebrow: '08 — Contact', h: 'Hai să vorbim despre evenimentul tău.', call: 'Sună', write: 'Scrie', visit: 'Vizitează', directions: 'Indicații de orientare', openMap: 'Deschide în Google Maps', address: 'Strada Știrbei Vodă 104–106, Sector 1, București' },
     footer: { rights: 'Știrbei Center. Clădire din 1883, București.', top: 'Înapoi sus' },
     nf: { h: 'Pagina nu există', back: 'Înapoi acasă' },
   },
   en: {
     title: 'Știrbei Center — Conference venue in an 1883 building, Bucharest',
-    nav: { story: 'Story', process: 'How it works', spaces: 'Spaces', layouts: 'Layouts', events: 'Events', gallery: 'Gallery', booking: 'Reservations', faq: 'FAQ', contact: 'Contact' },
+    nav: { story: 'Story', process: 'How it works', spaces: 'Spaces', events: 'Events', gallery: 'Gallery', booking: 'Reservations', faq: 'FAQ', contact: 'Contact' },
     menu: 'Menu', close: 'Close', langLabel: 'Language', skip: 'Skip to content',
     hero: { kicker: '104–106 Știrbei Vodă Street · Bucharest', l1: 'Meet in', l2: 'a new', l3: 'light.', sub: 'The conference room is in a building dating to 1883, with the original foyer preserved.', cta: 'Request a reservation', scroll: 'Scroll', heritage: 'Historic architecture · contemporary gatherings' },
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
     ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
     story: { eyebrow: '01 — Story', h: 'A space for ideas and meetings.', p: 'Știrbei Center brings together the historic 1883 building and the new building. In the older building, the original foyer has been preserved, and the conference room has been adapted for today’s meetings.', imageAlt: 'The new Știrbei Center building beside the historic building' },
-    spaces: { eyebrow: '03 — Spaces', h: 'One room, a lobby and a hall.', sqm: 'sqm', items: [
+    spaces: { eyebrow: '03 — Spaces & setups', h: 'One space, multiple setups.', sqm: 'sqm', items: [
       { n: 'Conference room', d: 'For business meetings, negotiations, presentations and training.' },
       { n: 'Hall', d: 'A 50 sqm space alongside the main room.' },
       { n: 'Lobby', d: 'A 30 sqm space; the house’s original foyer was preserved.' },
     ] },
-    layouts: { eyebrow: '04 — Layouts', h: 'One room, six ways to meet.', people: 'people', hint: 'Pick a layout', items: { theatre: 'Theatre', classroom: 'Classroom', hollow: 'Hollow square', ushape: 'U-shape', boardroom: 'Boardroom', reception: 'Reception' } },
-    events: { eyebrow: '05 — Events', h: 'Meetings and events', layoutNote: 'Example setup', items: [
+    layouts: { capacityLabel: 'Capacity by setup', people: 'people', hint: 'Choose a setup', items: { theatre: 'Theatre', classroom: 'Classroom', hollow: 'Hollow square', ushape: 'U-shape', boardroom: 'Boardroom', reception: 'Reception' } },
+    events: { eyebrow: '04 — Events', h: 'Meetings and events', layoutNote: 'Example setup', items: [
       { n: 'Business meetings', d: 'For professional meetings and contract negotiations.' },
       { n: 'Training', d: 'Staff training sessions.' },
       { n: 'Product launches', d: 'Presentations of new products.' },
@@ -76,7 +76,7 @@ const dict = {
       { title: 'Contact the team', body: 'Contact Știrbei Center directly for date availability and service details.' },
     ] },
     booking: {
-      eyebrow: '07 — Reservation request', h: 'Tell us what you have in mind.', p: 'Share the requested date, event type and estimated guest count. Contact the Știrbei Center team directly for availability and details.', direct: 'Prefer to write directly?', optional: 'optional',
+      eyebrow: '06 — Reservation request', h: 'Tell us what you have in mind.', p: 'Share the requested date, event type and estimated guest count. Contact the Știrbei Center team directly for availability and details.', direct: 'Prefer to write directly?', optional: 'optional',
       fields: { name: 'Name', email: 'Email', phone: 'Phone', eventType: 'Event type', date: 'Requested date', guests: 'Guest count', message: 'Short message' },
       placeholders: { name: 'Your name', email: 'name@company.com', phone: '+40 ...', eventType: 'Choose an event type', guests: 'For example, 24', message: 'Helpful details about timing, format or special requirements' },
       eventTypes: ['Business meeting', 'Training', 'Product launch', 'Private event', 'Press conference', 'Other event'],
@@ -84,14 +84,14 @@ const dict = {
       mailHint: 'The button prepares an email with your details. Review it and press Send in your email app to submit the request.',
       mailSubject: 'Reservation request — Știrbei Center', cta: 'Prepare request',
     },
-    faq: { eyebrow: '08 — Frequently asked', h: 'Before you get in touch', items: [
+    faq: { eyebrow: '07 — Frequently asked', h: 'Before you get in touch', items: [
       { q: 'What kinds of events can you host?', a: 'The spaces suit business meetings, training, product launches, private events and press conferences.' },
       { q: 'What is the room capacity?', a: 'The room is listed for 54 in theatre, 35 in classroom, 24 in hollow square, 18 in U-shape and 16 in boardroom layouts. Reception is listed for 100 people.' },
       { q: 'Where is Știrbei Center?', a: 'Find us at 104–106 Știrbei Vodă Street, Sector 1, Bucharest.' },
       { q: 'How do I find out the price and availability?', a: 'Contact the Știrbei Center team directly for pricing information and date availability.' },
     ] },
-    gallery: { eyebrow: '06 — Gallery', h: 'Look inside', open: 'Open image', prev: 'Previous image', next: 'Next image', dialog: 'Photo gallery', of: 'of', alts: ['Știrbei Center facade', 'Conference room interior', 'Architectural details', 'Building from the street', 'Building entrance at night', 'Lobby', 'Staircase', 'Original foyer', 'Building facade at night', 'Interior roof structure', 'Entrance corridor', 'Staircase detail'] },
-    contact: { eyebrow: '09 — Contact', h: 'Let\u2019s talk about your event.', call: 'Call', write: 'Write', visit: 'Visit', directions: 'Get directions', openMap: 'Open in Google Maps', address: '104–106 Știrbei Vodă Street, Sector 1, Bucharest' },
+    gallery: { eyebrow: '05 — Gallery', h: 'Look inside', open: 'Open image', prev: 'Previous image', next: 'Next image', dialog: 'Photo gallery', of: 'of', alts: ['Știrbei Center facade', 'Conference room interior', 'Architectural details', 'Building from the street', 'Building entrance at night', 'Lobby', 'Staircase', 'Original foyer', 'Building facade at night', 'Interior roof structure', 'Entrance corridor', 'Staircase detail'] },
+    contact: { eyebrow: '08 — Contact', h: 'Let\u2019s talk about your event.', call: 'Call', write: 'Write', visit: 'Visit', directions: 'Get directions', openMap: 'Open in Google Maps', address: '104–106 Știrbei Vodă Street, Sector 1, Bucharest' },
     footer: { rights: 'Știrbei Center. Built 1883, Bucharest.', top: 'Back to top' },
     nf: { h: 'Page not found', back: 'Back home' },
   },

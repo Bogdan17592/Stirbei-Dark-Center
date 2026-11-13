@@ -3,7 +3,7 @@ import { LangProvider, useLang } from '@/lib/i18n';
 import { useReveal } from '@/hooks/use-reveal';
 import { Header } from '@/components/site/Header';
 import { Hero, Marquee } from '@/components/site/Hero';
-import { Story, Process, Spaces, Layouts, Events, Booking, FAQ } from '@/components/site/Sections';
+import { Story, Process, Spaces, Events, Booking, FAQ } from '@/components/site/Sections';
 import { Gallery } from '@/components/site/Gallery';
 import { Contact, Footer } from '@/components/site/Contact';
 
@@ -18,7 +18,6 @@ function Home() {
         <Story />
         <Process />
         <Spaces />
-        <Layouts />
         <Events />
         <Gallery />
         <Booking />

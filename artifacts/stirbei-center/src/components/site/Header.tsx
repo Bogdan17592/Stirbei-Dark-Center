@@ -4,7 +4,7 @@ import { useLang, type Lang } from '@/lib/i18n';
 import { BrandMark } from './BrandMark';
 
 export const img = (f: string) => `${import.meta.env.BASE_URL}images/${f}`;
-const ids = ['story', 'process', 'spaces', 'layouts', 'events', 'gallery', 'booking', 'faq', 'contact'] as const;
+const ids = ['story', 'process', 'spaces', 'events', 'gallery', 'booking', 'faq', 'contact'] as const;
 
 function LangSwitch({ testPrefix }: { testPrefix: string }) {
   const { lang, setLang, t } = useLang();
