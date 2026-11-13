@@ -13,7 +13,7 @@ export function Hero() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const lines = [t.hero.l1, t.hero.l2, t.hero.l3];
+  const lines = [t.hero.l1, t.hero.l2];
   return (
     <section id="top" className="relative min-h-[100dvh] overflow-hidden flex flex-col justify-end">
       <div ref={bg} className="absolute inset-0 will-change-transform">
@@ -28,10 +28,10 @@ export function Hero() {
           <span className="h-px w-9 bg-bronze" />
           <p className="eyebrow">{t.hero.kicker}</p>
         </div>
-        <h1 key={t.hero.l1} className="max-w-5xl font-sans font-semibold text-[12vw] md:text-[8vw] leading-[.91] tracking-[-.065em]">
+        <h1 key={t.hero.l1} className="max-w-5xl font-sans font-semibold text-[clamp(2.5rem,6vw,5.75rem)] leading-[1] tracking-[-.04em]">
           {lines.map((l, i) => (
             <span key={i} className="block overflow-hidden pb-[.07em]">
-              <span className={`block rise ${i === 2 ? 'text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 100}ms` }}>{l}</span>
+              <span className={`block rise ${i === 1 ? 'text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 100}ms` }}>{l}</span>
             </span>
           ))}
         </h1>
