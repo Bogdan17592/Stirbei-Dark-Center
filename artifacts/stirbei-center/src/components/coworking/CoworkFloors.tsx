@@ -4,18 +4,6 @@ import { img } from '@/components/site/Header';
 import { SectionHead } from '@/components/site/Sections';
 import { floorImages } from './data';
 
-export function CoworkIntro() {
-  const { t } = useLang();
-  return (
-    <section className="mx-auto max-w-[1400px] px-5 md:px-10 py-16 md:py-24 border-t border-stone/10">
-      <div className="grid md:grid-cols-12 gap-8">
-        <div className="md:col-span-6"><SectionHead eyebrow={t.cw.introEyebrow} h={t.cw.introH} /></div>
-        <p className="reveal md:col-span-5 md:col-start-8 self-end text-lg font-light leading-relaxed text-stone/70 border-l border-bronze/50 pl-6">{t.cw.introP}</p>
-      </div>
-    </section>
-  );
-}
-
 /** Interactive index: list on the left selects; square originals shown uncropped-feeling (aspect-square, object-cover on square). */
 export function CoworkFloors() {
   const { t } = useLang();

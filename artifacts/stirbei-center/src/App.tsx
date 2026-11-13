@@ -8,7 +8,7 @@ import { Story, Process, Spaces, Events, Booking, FAQ } from '@/components/site/
 import { Gallery } from '@/components/site/Gallery';
 import { Contact } from '@/components/site/Contact';
 import { CoworkHero } from '@/components/coworking/CoworkHero';
-import { CoworkIntro, CoworkFloors, CoworkSteps } from '@/components/coworking/CoworkFloors';
+import { CoworkFloors, CoworkSteps } from '@/components/coworking/CoworkFloors';
 import { CoworkForm } from '@/components/coworking/CoworkForm';
 
 /** Resets scroll on route change, or scrolls to a hash target (e.g. /#spaces) once the page has rendered. */
@@ -40,7 +40,6 @@ const GalleryPage = () => <PageShell page="gallery"><Gallery /></PageShell>;
 const ContactPage = () => <PageShell page="contact"><Contact /><Booking /></PageShell>;
 const CoworkingPage = () => (
   <PageShell page="coworking" hero={<CoworkHero />}>
-    <CoworkIntro />
     <CoworkFloors />
     <CoworkSteps />
     <CoworkForm />

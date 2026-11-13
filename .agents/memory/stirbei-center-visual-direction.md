@@ -20,3 +20,9 @@ The user wants a more elegant Știrbei Center logo.
 **Why:** The user explicitly said they disliked the current logo.
 
 **How to apply:** Use a restrained typographic wordmark and architectural motif, with consistent treatment in the header and footer.
+
+The co-working spaces shown are on floors 3 and 4, not floors 5 and 6.
+
+**Why:** The user corrected the floor numbers.
+
+**How to apply:** Use floors 3 and 4 in co-working copy and image labels; do not infer floor numbers from old image filenames.
