@@ -206,9 +206,10 @@ export function Spaces() {
           </figure>
           <div className="lg:col-span-5 grid gap-5">
             <figure className="reveal border border-stone/15 bg-background/35" style={d(100)}>
-              <figcaption className="px-5 pt-4 font-mono text-[10px] uppercase tracking-[.18em] text-bronze">{t.spaces.planLabel}</figcaption>
-              <div className="m-4 flex min-h-[220px] items-center justify-center bg-white p-3 md:min-h-[280px] md:p-5">
-                <img src="https://www.stirbeicenter.ro/files/02_planogeneral_1.gif" alt={t.spaces.planAlt} loading="eager" className="block max-h-[280px] w-full object-contain" />
+              <figcaption className="px-5 pt-4 font-mono text-[10px] uppercase tracking-[.18em] text-bronze">{t.spaces.featureLabel}</figcaption>
+              <div className="group relative m-4 min-h-[220px] overflow-hidden border border-stone/10 md:min-h-[280px]">
+                <img src={img('lobby.jpg')} alt={t.spaces.featureAlt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
               </div>
             </figure>
             <div className="grid grid-cols-2 gap-4">
