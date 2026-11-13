@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { useLang, type Lang } from '@/lib/i18n';
-import { NavLink, navItems } from './NavLink';
+import { NavLink, headerItems } from './NavLink';
 import { BrandMark } from './BrandMark';
 
 export const img = (f: string) => `${import.meta.env.BASE_URL}images/${f}`;
@@ -47,9 +47,9 @@ export function Header() {
             <BrandMark />
           </Link>
           <nav className="hidden lg:flex items-center gap-5 text-[11px] font-medium tracking-[.025em] text-stone/70">
-            {navItems.map((item, i) => (
+            {headerItems.map((item, i) => (
               <span key={item.key} className="flex items-center gap-5">
-                {i === 5 && <span aria-hidden className="h-3 w-px bg-stone/20" />}
+                {i === 1 && <span aria-hidden className="h-3 w-px bg-stone/20" />}
                 <NavLink item={item} testId={`link-nav-${item.key}`}
                   className={`link-line pb-0.5 transition-colors hover:text-stone ${item.key === 'coworking' ? 'text-bronze hover:text-bronze' : ''}`}
                   activeClassName="!text-stone [background-size:100%_1px]">{t.nav[item.key]}</NavLink>
@@ -71,9 +71,9 @@ export function Header() {
             <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="p-2 -mr-2" data-testid="button-menu-close"><X className="w-6 h-6" /></button>
           </div>
           <nav className="flex-1 flex flex-col justify-center gap-2">
-            {navItems.map((item, i) => (
+            {headerItems.map((item, i) => (
               <NavLink key={item.key} item={item} onClick={() => setOpen(false)} style={{ ['--d' as string]: `${i * 50}ms` }} testId={`link-mobile-${item.key}`}
-                className={`rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors ${i === 5 ? 'mt-4 pt-4 border-t border-stone/10' : ''}`}
+                className={`rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors ${i === 1 ? 'mt-4 pt-4 border-t border-stone/10' : ''}`}
                 activeClassName="text-bronze italic">
                 <span className="font-mono text-xs text-bronze align-top mr-3">0{i + 1}</span>{t.nav[item.key]}
               </NavLink>

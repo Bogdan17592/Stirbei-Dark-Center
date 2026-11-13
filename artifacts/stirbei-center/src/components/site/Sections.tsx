@@ -82,7 +82,7 @@ export function Booking() {
   };
   return (
     <section id="booking" className="relative bg-heraldic/30 border-y border-stone/10 py-20 md:py-28 scroll-mt-16 overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute -right-20 top-12 font-serif text-[23rem] leading-none text-stone/[.025] select-none">07</div>
+      <div aria-hidden className="pointer-events-none absolute -right-20 top-12 font-serif text-[23rem] leading-none text-stone/[.025] select-none">09</div>
       <div className="relative mx-auto max-w-[1400px] px-5 md:px-10 grid lg:grid-cols-12 gap-10 lg:gap-16">
         <div className="lg:col-span-4">
           <SectionHead eyebrow={t.booking.eyebrow} h={t.booking.h} />

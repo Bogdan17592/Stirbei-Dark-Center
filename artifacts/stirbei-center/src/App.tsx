@@ -31,14 +31,13 @@ function Home() {
       <Process />
       <Spaces />
       <Events />
-      <Booking />
       <FAQ />
     </PageShell>
   );
 }
 
 const GalleryPage = () => <PageShell page="gallery"><Gallery /></PageShell>;
-const ContactPage = () => <PageShell page="contact"><Contact /></PageShell>;
+const ContactPage = () => <PageShell page="contact"><Contact /><Booking /></PageShell>;
 const CoworkingPage = () => (
   <PageShell page="coworking" hero={<CoworkHero />}>
     <CoworkIntro />
