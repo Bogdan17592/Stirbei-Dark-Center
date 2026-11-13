@@ -168,12 +168,6 @@ export function FAQ() {
   );
 }
 
-const rooms = [
-  { sqm: 90, img: 'interior-wide.jpg', no: '01' },
-  { sqm: 50, img: 'details-wide.jpg', no: '02' },
-  { sqm: 30, img: 'lobby.jpg', no: '03' },
-];
-
 type LK = 'theatre' | 'classroom' | 'hollow' | 'ushape' | 'boardroom' | 'reception';
 const layouts: { k: LK; n: number }[] = [
   { k: 'theatre', n: 54 },
@@ -192,27 +186,43 @@ export function Spaces() {
     <section id="spaces" className="bg-card border-y border-stone/10 py-20 md:py-28 scroll-mt-16">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10">
         <SectionHead eyebrow={t.spaces.eyebrow} h={t.spaces.h} />
-        <div className="grid md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-5">
-          {rooms.map((r, i) => (
-            <article key={i} className={`reveal group relative min-h-[360px] md:min-h-[440px] lg:min-h-[520px] overflow-hidden bg-card border border-stone/15 ${i === 0 ? 'md:col-span-2 lg:col-span-6' : 'md:col-span-1 lg:col-span-3'}`} style={d(i * 100)} data-testid={`card-space-${i}`}>
-              <img src={img(r.img)} alt={t.spaces.items[i].n} loading="eager" className="grade absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105 group-hover:[filter:none]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/15 to-background/5" />
-              <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5 md:p-6">
-                <span className="font-mono text-xs tracking-[.18em] text-stone/80">{r.no} / 03</span>
-                <span className="grid h-10 w-10 place-items-center border border-stone/40 bg-background/25 backdrop-blur-sm text-stone transition-colors group-hover:bg-bronze group-hover:text-background group-hover:border-bronze"><ArrowUpRight className="h-4 w-4" /></span>
-              </div>
-              <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
-                <div className="mb-4 h-px w-10 bg-bronze transition-all duration-500 group-hover:w-16" />
-                <div className="flex items-end justify-between gap-3">
-                  <div>
-                    <h3 className="font-serif text-3xl md:text-4xl font-light leading-tight">{t.spaces.items[i].n}</h3>
-                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-stone/75 font-light">{t.spaces.items[i].d}</p>
-                  </div>
-                  <p className="shrink-0 font-serif text-4xl md:text-5xl text-bronze leading-none">{r.sqm}<span className="ml-1.5 font-mono text-[10px] text-stone/70">{t.spaces.sqm}</span></p>
+        <div className="grid lg:grid-cols-12 gap-5">
+          <figure className="reveal group relative lg:col-span-7 min-h-[360px] md:min-h-[520px] overflow-hidden border border-stone/15 bg-card">
+            <img src="https://www.stirbeicenter.ro/files/pages/img_2.jpg" alt={t.spaces.items[0].n} loading="eager"
+              className="grade absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.025] group-hover:[filter:none]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/15 to-transparent" />
+            <figcaption className="absolute inset-x-0 bottom-0 p-5 md:p-7">
+              <div className="mb-4 h-px w-10 bg-bronze" />
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-3xl md:text-4xl font-light">{t.spaces.items[0].n}</h3>
+                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-stone/75 font-light">{t.spaces.items[0].d}</p>
                 </div>
+                <p className="shrink-0 font-serif text-4xl md:text-5xl leading-none text-bronze">
+                  {t.spaces.items[0].sqm}<span className="ml-1.5 font-mono text-[10px] text-stone/70">{t.spaces.sqm}</span>
+                </p>
               </div>
-            </article>
-          ))}
+            </figcaption>
+          </figure>
+          <div className="lg:col-span-5 grid gap-5">
+            <figure className="reveal border border-stone/15 bg-background/35" style={d(100)}>
+              <figcaption className="px-5 pt-4 font-mono text-[10px] uppercase tracking-[.18em] text-bronze">{t.spaces.planLabel}</figcaption>
+              <div className="m-4 flex min-h-[220px] items-center justify-center bg-white p-3 md:min-h-[280px] md:p-5">
+                <img src="https://www.stirbeicenter.ro/files/02_planogeneral_1.gif" alt={t.spaces.planAlt} loading="eager" className="block max-h-[280px] w-full object-contain" />
+              </div>
+            </figure>
+            <div className="grid grid-cols-2 gap-4">
+              {t.spaces.items.slice(1).map((space, i) => (
+                <article key={space.n} className="reveal border border-stone/15 bg-background/35 p-4 md:p-5" style={d((i + 2) * 100)}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                    <h3 className="font-serif text-xl md:text-2xl font-light">{space.n}</h3>
+                    <p className="font-serif text-2xl text-bronze">{space.sqm}<span className="ml-1 font-mono text-[9px] text-stone/60">{t.spaces.sqm}</span></p>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-stone/65">{space.d}</p>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="mt-5 grid lg:grid-cols-[minmax(220px,.8fr)_minmax(0,2fr)] border border-stone/15 bg-background/35">
           <div className="border-b lg:border-b-0 lg:border-r border-stone/15 p-5 md:p-7">
