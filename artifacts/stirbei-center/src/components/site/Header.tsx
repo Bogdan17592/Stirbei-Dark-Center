@@ -49,7 +49,6 @@ export function Header() {
           <nav className="hidden lg:flex items-center gap-5 text-[11px] font-medium tracking-[.025em] text-stone/70">
             {headerItems.map((item, i) => (
               <span key={item.key} className="flex items-center gap-5">
-                {i === 1 && <span aria-hidden className="h-3 w-px bg-stone/20" />}
                 <NavLink item={item} testId={`link-nav-${item.key}`}
                   className={`link-line pb-0.5 transition-colors hover:text-stone ${item.key === 'coworking' ? 'text-bronze hover:text-bronze' : ''}`}
                   activeClassName="!text-stone [background-size:100%_1px]">{t.nav[item.key]}</NavLink>
