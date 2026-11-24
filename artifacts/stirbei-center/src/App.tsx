@@ -8,8 +8,8 @@ import { Story, Process, Spaces, Events, Booking, FAQ } from '@/components/site/
 import { Gallery } from '@/components/site/Gallery';
 import { Contact } from '@/components/site/Contact';
 import { CoworkHero } from '@/components/coworking/CoworkHero';
-import { CoworkFloors } from '@/components/coworking/CoworkFloors';
 import { CoworkForm } from '@/components/coworking/CoworkForm';
+import { CoworkAdmin } from '@/components/coworking/CoworkAdmin';
 
 /** Resets scroll on route change, or scrolls to a hash target (e.g. /#spaces) once the page has rendered. */
 function ScrollManager() {
@@ -40,10 +40,10 @@ const GalleryPage = () => <PageShell page="gallery"><Gallery /></PageShell>;
 const ContactPage = () => <PageShell page="contact"><Contact /><Booking /></PageShell>;
 const CoworkingPage = () => (
   <PageShell page="coworking" hero={<CoworkHero />}>
-    <CoworkFloors />
     <CoworkForm />
   </PageShell>
 );
+const CoworkingAdminPage = () => <PageShell page="coworking"><CoworkAdmin /></PageShell>;
 
 function NotFound() {
   const { t } = useLang();
@@ -70,6 +70,7 @@ function App() {
           <Route path="/" component={Home} />
           <Route path="/gallery" component={GalleryPage} />
           <Route path="/contact" component={ContactPage} />
+          <Route path="/coworking/admin" component={CoworkingAdminPage} />
           <Route path="/coworking" component={CoworkingPage} />
           <Route component={NotFound} />
         </Switch>

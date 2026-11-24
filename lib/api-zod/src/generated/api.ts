@@ -18,75 +18,211 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary Check co-working capacity for a time range
+ * @summary List shared-office desks for one day
  */
-export const getCoworkingAvailabilityQueryStartLocalMax = 16;
-
-
-export const getCoworkingAvailabilityQueryStartLocalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
-export const getCoworkingAvailabilityQueryEndLocalMax = 16;
-
-
-export const getCoworkingAvailabilityQueryEndLocalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
-export const getCoworkingAvailabilityQueryPeopleMax = 30;
-
+export const getCoworkingAvailabilityQueryDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const GetCoworkingAvailabilityQueryParams = zod.object({
-  "startLocal": zod.coerce.string().max(getCoworkingAvailabilityQueryStartLocalMax).regex(getCoworkingAvailabilityQueryStartLocalRegExp),
-  "endLocal": zod.coerce.string().max(getCoworkingAvailabilityQueryEndLocalMax).regex(getCoworkingAvailabilityQueryEndLocalRegExp),
-  "people": zod.coerce.number().int().min(1).max(getCoworkingAvailabilityQueryPeopleMax)
+  "date": zod.coerce.string().regex(getCoworkingAvailabilityQueryDateRegExp)
 })
 
-export const getCoworkingAvailabilityResponseRemainingPlacesMin = 0;
-export const getCoworkingAvailabilityResponseRemainingPlacesMax = 30;
+export const getCoworkingAvailabilityResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoworkingAvailabilityResponseDailyRateCentsMin = 0;
 
-export const getCoworkingAvailabilityResponseRequestedPeopleMax = 30;
+export const getCoworkingAvailabilityResponseDesksItemDeskIdMax = 12;
+
+export const getCoworkingAvailabilityResponseDesksMin = 12;
+export const getCoworkingAvailabilityResponseDesksMax = 12;
 
 
 
 export const GetCoworkingAvailabilityResponse = zod.object({
-  "available": zod.boolean(),
-  "remainingPlaces": zod.number().int().min(getCoworkingAvailabilityResponseRemainingPlacesMin).max(getCoworkingAvailabilityResponseRemainingPlacesMax),
-  "requestedPeople": zod.number().int().min(1).max(getCoworkingAvailabilityResponseRequestedPeopleMax)
+  "date": zod.string().regex(getCoworkingAvailabilityResponseDateRegExp),
+  "dailyRateCents": zod.number().int().min(getCoworkingAvailabilityResponseDailyRateCentsMin),
+  "currency": zod.enum(['ron']),
+  "desks": zod.array(zod.object({
+  "deskId": zod.number().int().min(1).max(getCoworkingAvailabilityResponseDesksItemDeskIdMax),
+  "status": zod.enum(['available', 'reserved', 'blocked'])
+})).min(getCoworkingAvailabilityResponseDesksMin).max(getCoworkingAvailabilityResponseDesksMax)
 })
 
 
 /**
- * @summary Confirm a co-working reservation
+ * @summary Hold selected desks and create a Stripe checkout
  */
-export const createCoworkingReservationBodyNameMin = 2;
-export const createCoworkingReservationBodyNameMax = 120;
+export const createCoworkingCheckoutBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCoworkingCheckoutBodyDeskIdsItemMax = 12;
 
-export const createCoworkingReservationBodyEmailMax = 254;
+export const createCoworkingCheckoutBodyDeskIdsMax = 12;
 
-export const createCoworkingReservationBodyStartLocalMax = 16;
+export const createCoworkingCheckoutBodyNameMin = 2;
+export const createCoworkingCheckoutBodyNameMax = 120;
 
-
-export const createCoworkingReservationBodyStartLocalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
-export const createCoworkingReservationBodyEndLocalMax = 16;
-
-
-export const createCoworkingReservationBodyEndLocalRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
-export const createCoworkingReservationBodyPeopleMax = 30;
+export const createCoworkingCheckoutBodyEmailMax = 254;
 
 
 
-export const CreateCoworkingReservationBody = zod.object({
-  "name": zod.string().min(createCoworkingReservationBodyNameMin).max(createCoworkingReservationBodyNameMax),
-  "email": zod.string().email().max(createCoworkingReservationBodyEmailMax),
-  "startLocal": zod.string().max(createCoworkingReservationBodyStartLocalMax).regex(createCoworkingReservationBodyStartLocalRegExp),
-  "endLocal": zod.string().max(createCoworkingReservationBodyEndLocalMax).regex(createCoworkingReservationBodyEndLocalRegExp),
-  "people": zod.number().int().min(1).max(createCoworkingReservationBodyPeopleMax)
+export const CreateCoworkingCheckoutBody = zod.object({
+  "date": zod.string().regex(createCoworkingCheckoutBodyDateRegExp),
+  "deskIds": zod.array(zod.number().int().min(1).max(createCoworkingCheckoutBodyDeskIdsItemMax)).min(1).max(createCoworkingCheckoutBodyDeskIdsMax),
+  "name": zod.string().min(createCoworkingCheckoutBodyNameMin).max(createCoworkingCheckoutBodyNameMax),
+  "email": zod.string().email().max(createCoworkingCheckoutBodyEmailMax)
 })
 
-export const CreateCoworkingReservationResponse = zod.object({
-  "id": zod.number().int(),
-  "name": zod.string(),
-  "startAt": zod.coerce.date(),
-  "endAt": zod.coerce.date(),
-  "people": zod.number().int(),
-  "createdAt": zod.coerce.date()
+
+
+
+export const CreateCoworkingCheckoutResponse = zod.object({
+  "checkoutUrl": zod.string().url(),
+  "reservationId": zod.string().uuid(),
+  "amountCents": zod.number().int().min(1),
+  "currency": zod.enum(['ron'])
 })
+
+
+/**
+ * @summary Verify a checkout session and return its reservation status
+ */
+export const getCoworkingCheckoutStatusQuerySessionIdMax = 255;
+
+
+
+export const GetCoworkingCheckoutStatusQueryParams = zod.object({
+  "sessionId": zod.coerce.string().min(1).max(getCoworkingCheckoutStatusQuerySessionIdMax)
+})
+
+export const getCoworkingCheckoutStatusResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoworkingCheckoutStatusResponseDeskIdsItemMax = 12;
+
+
+
+
+export const GetCoworkingCheckoutStatusResponse = zod.object({
+  "reservationId": zod.string().uuid(),
+  "status": zod.enum(['pending', 'paid', 'expired', 'failed']),
+  "date": zod.string().regex(getCoworkingCheckoutStatusResponseDateRegExp),
+  "deskIds": zod.array(zod.number().int().min(1).max(getCoworkingCheckoutStatusResponseDeskIdsItemMax)),
+  "amountCents": zod.number().int().min(1),
+  "currency": zod.enum(['ron'])
+})
+
+
+/**
+ * @summary Sign in to the shared-office management area
+ */
+export const createCoworkingAdminSessionBodyPasswordMax = 256;
+
+
+
+export const CreateCoworkingAdminSessionBody = zod.object({
+  "password": zod.string().min(1).max(createCoworkingAdminSessionBodyPasswordMax)
+})
+
+export const CreateCoworkingAdminSessionResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary Sign out of shared-office management
+ */
+export const DeleteCoworkingAdminSessionResponse = zod.void()
+
+
+/**
+ * @summary List desk reservations and blocks for one day
+ */
+export const getCoworkingAdminOverviewQueryDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetCoworkingAdminOverviewQueryParams = zod.object({
+  "date": zod.coerce.string().regex(getCoworkingAdminOverviewQueryDateRegExp)
+})
+
+export const getCoworkingAdminOverviewResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoworkingAdminOverviewResponseDailyRateCentsMin = 0;
+
+export const getCoworkingAdminOverviewResponseDesksItemDeskIdMax = 12;
+
+export const getCoworkingAdminOverviewResponseDesksMin = 12;
+export const getCoworkingAdminOverviewResponseDesksMax = 12;
+
+
+
+export const GetCoworkingAdminOverviewResponse = zod.object({
+  "date": zod.string().regex(getCoworkingAdminOverviewResponseDateRegExp),
+  "dailyRateCents": zod.number().int().min(getCoworkingAdminOverviewResponseDailyRateCentsMin),
+  "currency": zod.enum(['ron']),
+  "desks": zod.array(zod.object({
+  "deskId": zod.number().int().min(1).max(getCoworkingAdminOverviewResponseDesksItemDeskIdMax),
+  "status": zod.enum(['available', 'reserved', 'blocked']),
+  "reservationId": zod.string().uuid().nullable(),
+  "name": zod.string().nullable(),
+  "email": zod.string().nullable()
+})).min(getCoworkingAdminOverviewResponseDesksMin).max(getCoworkingAdminOverviewResponseDesksMax)
+})
+
+
+/**
+ * @summary Update the configurable daily desk rate
+ */
+export const updateCoworkingAdminSettingsBodyDailyRateCentsMax = 100000000;
+
+
+
+export const UpdateCoworkingAdminSettingsBody = zod.object({
+  "dailyRateCents": zod.number().int().min(1).max(updateCoworkingAdminSettingsBodyDailyRateCentsMax)
+})
+
+
+
+
+export const UpdateCoworkingAdminSettingsResponse = zod.object({
+  "dailyRateCents": zod.number().int().min(1),
+  "currency": zod.enum(['ron'])
+})
+
+
+/**
+ * @summary Block one desk for a selected day
+ */
+export const createCoworkingAdminBlockBodyDeskIdMax = 12;
+
+export const createCoworkingAdminBlockBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateCoworkingAdminBlockBody = zod.object({
+  "deskId": zod.number().int().min(1).max(createCoworkingAdminBlockBodyDeskIdMax),
+  "date": zod.string().regex(createCoworkingAdminBlockBodyDateRegExp)
+})
+
+export const createCoworkingAdminBlockResponseDeskIdMax = 12;
+
+
+
+export const CreateCoworkingAdminBlockResponse = zod.object({
+  "deskId": zod.number().int().min(1).max(createCoworkingAdminBlockResponseDeskIdMax),
+  "status": zod.enum(['available', 'reserved', 'blocked']),
+  "reservationId": zod.string().uuid().nullable(),
+  "name": zod.string().nullable(),
+  "email": zod.string().nullable()
+})
+
+
+/**
+ * @summary Unblock a desk for a selected day
+ */
+export const deleteCoworkingAdminBlockPathDeskIdMax = 12;
+
+export const deleteCoworkingAdminBlockPathDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const DeleteCoworkingAdminBlockParams = zod.object({
+  "deskId": zod.coerce.number().int().min(1).max(deleteCoworkingAdminBlockPathDeskIdMax),
+  "date": zod.coerce.string().regex(deleteCoworkingAdminBlockPathDateRegExp)
+})
+
+export const DeleteCoworkingAdminBlockResponse = zod.void()
 
 

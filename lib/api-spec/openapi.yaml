@@ -30,72 +30,263 @@ paths:
     get:
       operationId: getCoworkingAvailability
       tags: [coworking]
-      summary: Check co-working capacity for a time range
+      summary: List shared-office desks for one day
       parameters:
-        - name: startLocal
+        - name: date
           in: query
           required: true
           schema:
             type: string
-            maxLength: 16
-            pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
-        - name: endLocal
-          in: query
-          required: true
-          schema:
-            type: string
-            maxLength: 16
-            pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
-        - name: people
-          in: query
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 30
+            pattern: '^\d{4}-\d{2}-\d{2}$'
       responses:
         "200":
-          description: Capacity for the selected time range
+          description: Availability and daily rate for all 12 desks
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CoworkingAvailabilityResponse"
         "400":
-          description: Invalid time range or party size
+          description: Invalid date
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
-  /coworking/reservations:
+  /coworking/checkout:
     post:
-      operationId: createCoworkingReservation
+      operationId: createCoworkingCheckout
       tags: [coworking]
-      summary: Confirm a co-working reservation
+      summary: Hold selected desks and create a Stripe checkout
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CoworkingReservationInput"
+              $ref: "#/components/schemas/CoworkingCheckoutInput"
       responses:
         "201":
-          description: Reservation confirmed
+          description: Checkout session created for the selected desks
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CoworkingReservation"
+                $ref: "#/components/schemas/CoworkingCheckoutResponse"
         "400":
-          description: Invalid reservation details
+          description: Invalid booking details
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
         "409":
-          description: Not enough capacity for the selected time range
+          description: One or more selected desks are no longer available
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CoworkingCapacityConflict"
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Daily rate or Stripe checkout is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/checkout-status:
+    get:
+      operationId: getCoworkingCheckoutStatus
+      tags: [coworking]
+      summary: Verify a checkout session and return its reservation status
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 255
+      responses:
+        "200":
+          description: Payment and reservation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingCheckoutStatusResponse"
+        "400":
+          description: Invalid checkout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Reservation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/admin/session:
+    post:
+      operationId: createCoworkingAdminSession
+      tags: [coworking]
+      summary: Sign in to the shared-office management area
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoworkingAdminSessionInput"
+      responses:
+        "200":
+          description: Staff session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingAdminSessionResponse"
+        "401":
+          description: Incorrect staff password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteCoworkingAdminSession
+      tags: [coworking]
+      summary: Sign out of shared-office management
+      responses:
+        "204":
+          description: Staff session ended
+  /coworking/admin/overview:
+    get:
+      operationId: getCoworkingAdminOverview
+      tags: [coworking]
+      summary: List desk reservations and blocks for one day
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        "200":
+          description: Staff overview of all desks and the daily rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingAdminOverview"
+        "400":
+          description: Invalid date
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Staff sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/admin/settings:
+    put:
+      operationId: updateCoworkingAdminSettings
+      tags: [coworking]
+      summary: Update the configurable daily desk rate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoworkingAdminSettingsInput"
+      responses:
+        "200":
+          description: Updated daily rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingAdminSettings"
+        "400":
+          description: Invalid daily rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Staff sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Stripe could not save the new daily price
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/admin/blocks:
+    post:
+      operationId: createCoworkingAdminBlock
+      tags: [coworking]
+      summary: Block one desk for a selected day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoworkingAdminBlockInput"
+      responses:
+        "201":
+          description: Desk blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingAdminDesk"
+        "400":
+          description: Invalid desk or date
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Staff sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Desk is already reserved or blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /coworking/admin/blocks/{deskId}/{date}:
+    delete:
+      operationId: deleteCoworkingAdminBlock
+      tags: [coworking]
+      summary: Unblock a desk for a selected day
+      parameters:
+        - name: deskId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        "204":
+          description: Desk unblocked
+        "401":
+          description: Staff sign-in required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Block not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -111,9 +302,51 @@ components:
         error:
           type: string
       required: [error]
-    CoworkingReservationInput:
+    CoworkingDesk:
       type: object
       properties:
+        deskId:
+          type: integer
+          minimum: 1
+          maximum: 12
+        status:
+          type: string
+          enum: [available, reserved, blocked]
+      required: [deskId, status]
+    CoworkingAvailabilityResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        dailyRateCents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum: [ron]
+        desks:
+          type: array
+          minItems: 12
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/CoworkingDesk"
+      required: [date, dailyRateCents, currency, desks]
+    CoworkingCheckoutInput:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        deskIds:
+          type: array
+          minItems: 1
+          maxItems: 12
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 1
+            maximum: 12
         name:
           type: string
           minLength: 2
@@ -122,60 +355,126 @@ components:
           type: string
           format: email
           maxLength: 254
-        startLocal:
+      required: [date, deskIds, name, email]
+    CoworkingCheckoutResponse:
+      type: object
+      properties:
+        checkoutUrl:
           type: string
-          maxLength: 16
-          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
-        endLocal:
+          format: uri
+        reservationId:
           type: string
-          maxLength: 16
-          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
-        people:
+          format: uuid
+        amountCents:
           type: integer
           minimum: 1
-          maximum: 30
-      required: [name, email, startLocal, endLocal, people]
-    CoworkingReservation:
+        currency:
+          type: string
+          enum: [ron]
+      required: [checkoutUrl, reservationId, amountCents, currency]
+    CoworkingCheckoutStatusResponse:
       type: object
       properties:
-        id:
+        reservationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending, paid, expired, failed]
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        deskIds:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 12
+        amountCents:
           type: integer
-        name:
+          minimum: 1
+        currency:
           type: string
-        startAt:
-          type: string
-          format: date-time
-        endAt:
-          type: string
-          format: date-time
-        people:
-          type: integer
-        createdAt:
-          type: string
-          format: date-time
-      required: [id, name, startAt, endAt, people, createdAt]
-    CoworkingAvailabilityResponse:
+          enum: [ron]
+      required: [reservationId, status, date, deskIds, amountCents, currency]
+    CoworkingAdminSessionInput:
       type: object
       properties:
-        available:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required: [password]
+    CoworkingAdminSessionResponse:
+      type: object
+      properties:
+        authenticated:
           type: boolean
-        remainingPlaces:
-          type: integer
-          minimum: 0
-          maximum: 30
-        requestedPeople:
-          type: integer
-          minimum: 1
-          maximum: 30
-      required: [available, remainingPlaces, requestedPeople]
-    CoworkingCapacityConflict:
+      required: [authenticated]
+    CoworkingAdminDesk:
       type: object
       properties:
-        error:
+        deskId:
+          type: integer
+          minimum: 1
+          maximum: 12
+        status:
           type: string
-        remainingPlaces:
+          enum: [available, reserved, blocked]
+        reservationId:
+          type: ["string", "null"]
+          format: uuid
+        name:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+      required: [deskId, status, reservationId, name, email]
+    CoworkingAdminOverview:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        dailyRateCents:
           type: integer
           minimum: 0
-          maximum: 30
-      required: [error, remainingPlaces]
+        currency:
+          type: string
+          enum: [ron]
+        desks:
+          type: array
+          minItems: 12
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/CoworkingAdminDesk"
+      required: [date, dailyRateCents, currency, desks]
+    CoworkingAdminSettingsInput:
+      type: object
+      properties:
+        dailyRateCents:
+          type: integer
+          minimum: 1
+          maximum: 100000000
+      required: [dailyRateCents]
+    CoworkingAdminSettings:
+      type: object
+      properties:
+        dailyRateCents:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          enum: [ron]
+      required: [dailyRateCents, currency]
+    CoworkingAdminBlockInput:
+      type: object
+      properties:
+        deskId:
+          type: integer
+          minimum: 1
+          maximum: 12
+        date:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+      required: [deskId, date]
 

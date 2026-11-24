@@ -161,6 +161,22 @@ input, select, textarea { color-scheme: dark; }
 .link-line { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
 .link-line:hover { background-size: 100% 1px; }
 
+.desk-tile {
+  min-height: 104px;
+  border: 1px solid hsl(var(--stone) / .18);
+  background: linear-gradient(145deg, hsl(var(--card) / .82), hsl(var(--background) / .72));
+  transition: transform .22s ease, border-color .22s ease, background-color .22s ease, opacity .22s ease;
+}
+.desk-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: hsl(var(--bronze) / .7); }
+.desk-tile[aria-pressed="true"] { border-color: hsl(var(--bronze)); background: hsl(var(--bronze) / .12); }
+.desk-tile[data-status="reserved"] { border-color: hsl(var(--stone) / .08); background: hsl(var(--stone) / .035); }
+.desk-tile[data-status="blocked"] { border-style: dashed; border-color: hsl(var(--destructive) / .35); background: hsl(var(--destructive) / .045); }
+.cowork-wrap { background: radial-gradient(ellipse at 82% 0%, hsl(var(--heraldic) / .55), transparent 50%), hsl(var(--background)); }
+.admin-grid { background-image: linear-gradient(hsl(var(--stone) / .025) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--stone) / .025) 1px, transparent 1px); background-size: 34px 34px; }
+.status-dot { width: .45rem; height: .45rem; border-radius: 999px; background: hsl(var(--bronze)); }
+.status-dot[data-status="reserved"] { background: hsl(var(--stone) / .35); }
+.status-dot[data-status="blocked"] { background: hsl(var(--destructive)); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .mask-reveal { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }

@@ -6,11 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface CoworkingCapacityConflict {
-  error: string;
+export interface CoworkingAdminSettingsInput {
   /**
-     * @minimum 0
-     * @maximum 30
+     * @minimum 1
+     * @maximum 100000000
      */
-  remainingPlaces: number;
+  dailyRateCents: number;
 }

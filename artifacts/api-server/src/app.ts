@@ -3,6 +3,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { WebhookHandlers } from "./lib/webhookHandlers";
 
 const app: Express = express();
 app.disable("etag");
@@ -26,6 +27,28 @@ app.use(
     },
   }),
 );
+
+app.post(
+  "/api/stripe/webhook",
+  express.raw({ type: "application/json" }),
+  async (req, res): Promise<void> => {
+    const header = req.headers["stripe-signature"];
+    const signature = Array.isArray(header) ? header[0] : header;
+    if (!signature) {
+      res.status(400).json({ error: "Missing Stripe signature." });
+      return;
+    }
+
+    try {
+      await WebhookHandlers.processWebhook(req.body as Buffer, signature);
+      res.status(200).json({ received: true });
+    } catch (error) {
+      req.log.error({ err: error }, "Could not process Stripe webhook");
+      res.status(400).json({ error: "Webhook processing failed." });
+    }
+  },
+);
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

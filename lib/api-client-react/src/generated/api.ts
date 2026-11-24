@@ -26,11 +26,20 @@ import type {
 
 import type {
   ApiError,
+  CoworkingAdminBlockInput,
+  CoworkingAdminDesk,
+  CoworkingAdminOverview,
+  CoworkingAdminSessionInput,
+  CoworkingAdminSessionResponse,
+  CoworkingAdminSettings,
+  CoworkingAdminSettingsInput,
   CoworkingAvailabilityResponse,
-  CoworkingCapacityConflict,
-  CoworkingReservation,
-  CoworkingReservationInput,
+  CoworkingCheckoutInput,
+  CoworkingCheckoutResponse,
+  CoworkingCheckoutStatusResponse,
+  GetCoworkingAdminOverviewParams,
   GetCoworkingAvailabilityParams,
+  GetCoworkingCheckoutStatusParams,
   HealthStatus
 } from './api.schemas';
 
@@ -179,7 +188,7 @@ export const getGetCoworkingAvailabilityUrl = (params: GetCoworkingAvailabilityP
 }
 
 /**
- * @summary Check co-working capacity for a time range
+ * @summary List shared-office desks for one day
  */
 export const getCoworkingAvailability = async (params: GetCoworkingAvailabilityParams, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAvailabilityResponse> => {
 
@@ -250,7 +259,7 @@ export function useGetCoworkingAvailability<TData = Awaited<ReturnType<typeof ge
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Check co-working capacity for a time range
+ * @summary List shared-office desks for one day
  */
 
 export function useGetCoworkingAvailability<TData = Awaited<ReturnType<typeof getCoworkingAvailability>>, TError = ErrorType<ApiError>>(
@@ -271,18 +280,18 @@ export function useGetCoworkingAvailability<TData = Awaited<ReturnType<typeof ge
 
 
 
-export const getCreateCoworkingReservationUrl = () => {
+export const getCreateCoworkingCheckoutUrl = () => {
 
 
 
 
-  return `/api/coworking/reservations`
+  return `/api/coworking/checkout`
 }
 
 /**
- * @summary Confirm a co-working reservation
+ * @summary Hold selected desks and create a Stripe checkout
  */
-export const createCoworkingReservation = async (coworkingReservationInput: CoworkingReservationInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingReservation> => {
+export const createCoworkingCheckout = async (coworkingCheckoutInput: CoworkingCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingCheckoutResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -298,12 +307,12 @@ export const createCoworkingReservation = async (coworkingReservationInput: Cowo
     }
     return headers;
   };
-return customFetch<CoworkingReservation>(getCreateCoworkingReservationUrl(),
+return customFetch<CoworkingCheckoutResponse>(getCreateCoworkingCheckoutUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(coworkingReservationInput)
+    body: JSON.stringify(coworkingCheckoutInput)
   }
 );}
 
@@ -311,13 +320,13 @@ return customFetch<CoworkingReservation>(getCreateCoworkingReservationUrl(),
 
 
 
-export const getCreateCoworkingReservationMutationKey = () => ['createCoworkingReservation'] as const;
+export const getCreateCoworkingCheckoutMutationKey = () => ['createCoworkingCheckout'] as const;
 
-export const getCreateCoworkingReservationMutationOptions = <TError = ErrorType<ApiError | CoworkingCapacityConflict>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingReservation>>, TError,CreateCoworkingReservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createCoworkingReservation>>, TError,CreateCoworkingReservationMutationVariables, TContext> => {
+export const getCreateCoworkingCheckoutMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingCheckout>>, TError,CreateCoworkingCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCoworkingCheckout>>, TError,CreateCoworkingCheckoutMutationVariables, TContext> => {
 
-const mutationKey = getCreateCoworkingReservationMutationKey();
+const mutationKey = getCreateCoworkingCheckoutMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -327,10 +336,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoworkingReservation>>, CreateCoworkingReservationMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoworkingCheckout>>, CreateCoworkingCheckoutMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createCoworkingReservation(data,requestOptions)
+          return  createCoworkingCheckout(data,requestOptions)
         }
 
 
@@ -340,22 +349,652 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreateCoworkingReservationMutationResult = NonNullable<Awaited<ReturnType<typeof createCoworkingReservation>>>
-    export type CreateCoworkingReservationMutationBody = BodyType<CoworkingReservationInput>
-    export type CreateCoworkingReservationMutationError = ErrorType<ApiError | CoworkingCapacityConflict>
-    export type CreateCoworkingReservationMutationVariables = {data: BodyType<CoworkingReservationInput>}
+    export type CreateCoworkingCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof createCoworkingCheckout>>>
+    export type CreateCoworkingCheckoutMutationBody = BodyType<CoworkingCheckoutInput>
+    export type CreateCoworkingCheckoutMutationError = ErrorType<ApiError>
+    export type CreateCoworkingCheckoutMutationVariables = {data: BodyType<CoworkingCheckoutInput>}
 
     /**
- * @summary Confirm a co-working reservation
+ * @summary Hold selected desks and create a Stripe checkout
  */
-export const useCreateCoworkingReservation = <TError = ErrorType<ApiError | CoworkingCapacityConflict>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingReservation>>, TError,CreateCoworkingReservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+export const useCreateCoworkingCheckout = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingCheckout>>, TError,CreateCoworkingCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createCoworkingReservation>>,
+        Awaited<ReturnType<typeof createCoworkingCheckout>>,
         TError,
-        CreateCoworkingReservationMutationVariables,
+        CreateCoworkingCheckoutMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateCoworkingReservationMutationOptions(options), queryClient);
+      return useMutation(getCreateCoworkingCheckoutMutationOptions(options), queryClient);
+    }
+
+export const getGetCoworkingCheckoutStatusUrl = (params: GetCoworkingCheckoutStatusParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/coworking/checkout-status?${stringifiedParams}` : `/api/coworking/checkout-status`
+}
+
+/**
+ * @summary Verify a checkout session and return its reservation status
+ */
+export const getCoworkingCheckoutStatus = async (params: GetCoworkingCheckoutStatusParams, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingCheckoutStatusResponse> => {
+
+  return customFetch<CoworkingCheckoutStatusResponse>(getGetCoworkingCheckoutStatusUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoworkingCheckoutStatusQueryKey = (params?: GetCoworkingCheckoutStatusParams,) => {
+    return [
+    `/api/coworking/checkout-status`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCoworkingCheckoutStatusQueryOptions = <TData = Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError = ErrorType<ApiError>>(params: GetCoworkingCheckoutStatusParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoworkingCheckoutStatusQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>> = ({ signal }) => getCoworkingCheckoutStatus(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCoworkingCheckoutStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>>
+export type GetCoworkingCheckoutStatusQueryError = ErrorType<ApiError>
+
+
+export function useGetCoworkingCheckoutStatus<TData = Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingCheckoutStatusParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoworkingCheckoutStatus<TData = Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingCheckoutStatusParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoworkingCheckoutStatus<TData = Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingCheckoutStatusParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Verify a checkout session and return its reservation status
+ */
+
+export function useGetCoworkingCheckoutStatus<TData = Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingCheckoutStatusParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingCheckoutStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCoworkingCheckoutStatusQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCoworkingAdminSessionUrl = () => {
+
+
+
+
+  return `/api/coworking/admin/session`
+}
+
+/**
+ * @summary Sign in to the shared-office management area
+ */
+export const createCoworkingAdminSession = async (coworkingAdminSessionInput: CoworkingAdminSessionInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAdminSessionResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoworkingAdminSessionResponse>(getCreateCoworkingAdminSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coworkingAdminSessionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCoworkingAdminSessionMutationKey = () => ['createCoworkingAdminSession'] as const;
+
+export const getCreateCoworkingAdminSessionMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminSession>>, TError,CreateCoworkingAdminSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminSession>>, TError,CreateCoworkingAdminSessionMutationVariables, TContext> => {
+
+const mutationKey = getCreateCoworkingAdminSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoworkingAdminSession>>, CreateCoworkingAdminSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCoworkingAdminSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCoworkingAdminSessionMutationResult = NonNullable<Awaited<ReturnType<typeof createCoworkingAdminSession>>>
+    export type CreateCoworkingAdminSessionMutationBody = BodyType<CoworkingAdminSessionInput>
+    export type CreateCoworkingAdminSessionMutationError = ErrorType<ApiError>
+    export type CreateCoworkingAdminSessionMutationVariables = {data: BodyType<CoworkingAdminSessionInput>}
+
+    /**
+ * @summary Sign in to the shared-office management area
+ */
+export const useCreateCoworkingAdminSession = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminSession>>, TError,CreateCoworkingAdminSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCoworkingAdminSession>>,
+        TError,
+        CreateCoworkingAdminSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCoworkingAdminSessionMutationOptions(options), queryClient);
+    }
+
+export const getDeleteCoworkingAdminSessionUrl = () => {
+
+
+
+
+  return `/api/coworking/admin/session`
+}
+
+/**
+ * @summary Sign out of shared-office management
+ */
+export const deleteCoworkingAdminSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteCoworkingAdminSessionUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCoworkingAdminSessionMutationKey = () => ['deleteCoworkingAdminSession'] as const;
+
+export const getDeleteCoworkingAdminSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminSession>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteCoworkingAdminSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCoworkingAdminSession>>, void> = () => {
+
+
+          return  deleteCoworkingAdminSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCoworkingAdminSessionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCoworkingAdminSession>>>
+
+    export type DeleteCoworkingAdminSessionMutationError = ErrorType<unknown>
+
+
+    /**
+ * @summary Sign out of shared-office management
+ */
+export const useDeleteCoworkingAdminSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCoworkingAdminSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteCoworkingAdminSessionMutationOptions(options), queryClient);
+    }
+
+export const getGetCoworkingAdminOverviewUrl = (params: GetCoworkingAdminOverviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/coworking/admin/overview?${stringifiedParams}` : `/api/coworking/admin/overview`
+}
+
+/**
+ * @summary List desk reservations and blocks for one day
+ */
+export const getCoworkingAdminOverview = async (params: GetCoworkingAdminOverviewParams, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAdminOverview> => {
+
+  return customFetch<CoworkingAdminOverview>(getGetCoworkingAdminOverviewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoworkingAdminOverviewQueryKey = (params?: GetCoworkingAdminOverviewParams,) => {
+    return [
+    `/api/coworking/admin/overview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCoworkingAdminOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError = ErrorType<ApiError>>(params: GetCoworkingAdminOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoworkingAdminOverviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoworkingAdminOverview>>> = ({ signal }) => getCoworkingAdminOverview(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCoworkingAdminOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getCoworkingAdminOverview>>>
+export type GetCoworkingAdminOverviewQueryError = ErrorType<ApiError>
+
+
+export function useGetCoworkingAdminOverview<TData = Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingAdminOverviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoworkingAdminOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getCoworkingAdminOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoworkingAdminOverview<TData = Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingAdminOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoworkingAdminOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getCoworkingAdminOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoworkingAdminOverview<TData = Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingAdminOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List desk reservations and blocks for one day
+ */
+
+export function useGetCoworkingAdminOverview<TData = Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError = ErrorType<ApiError>>(
+ params: GetCoworkingAdminOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoworkingAdminOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCoworkingAdminOverviewQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCoworkingAdminSettingsUrl = () => {
+
+
+
+
+  return `/api/coworking/admin/settings`
+}
+
+/**
+ * @summary Update the configurable daily desk rate
+ */
+export const updateCoworkingAdminSettings = async (coworkingAdminSettingsInput: CoworkingAdminSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAdminSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoworkingAdminSettings>(getUpdateCoworkingAdminSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coworkingAdminSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateCoworkingAdminSettingsMutationKey = () => ['updateCoworkingAdminSettings'] as const;
+
+export const getUpdateCoworkingAdminSettingsMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>, TError,UpdateCoworkingAdminSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>, TError,UpdateCoworkingAdminSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCoworkingAdminSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>, UpdateCoworkingAdminSettingsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateCoworkingAdminSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCoworkingAdminSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>>
+    export type UpdateCoworkingAdminSettingsMutationBody = BodyType<CoworkingAdminSettingsInput>
+    export type UpdateCoworkingAdminSettingsMutationError = ErrorType<ApiError>
+    export type UpdateCoworkingAdminSettingsMutationVariables = {data: BodyType<CoworkingAdminSettingsInput>}
+
+    /**
+ * @summary Update the configurable daily desk rate
+ */
+export const useUpdateCoworkingAdminSettings = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>, TError,UpdateCoworkingAdminSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCoworkingAdminSettings>>,
+        TError,
+        UpdateCoworkingAdminSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCoworkingAdminSettingsMutationOptions(options), queryClient);
+    }
+
+export const getCreateCoworkingAdminBlockUrl = () => {
+
+
+
+
+  return `/api/coworking/admin/blocks`
+}
+
+/**
+ * @summary Block one desk for a selected day
+ */
+export const createCoworkingAdminBlock = async (coworkingAdminBlockInput: CoworkingAdminBlockInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAdminDesk> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoworkingAdminDesk>(getCreateCoworkingAdminBlockUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coworkingAdminBlockInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCoworkingAdminBlockMutationKey = () => ['createCoworkingAdminBlock'] as const;
+
+export const getCreateCoworkingAdminBlockMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminBlock>>, TError,CreateCoworkingAdminBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminBlock>>, TError,CreateCoworkingAdminBlockMutationVariables, TContext> => {
+
+const mutationKey = getCreateCoworkingAdminBlockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoworkingAdminBlock>>, CreateCoworkingAdminBlockMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCoworkingAdminBlock(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCoworkingAdminBlockMutationResult = NonNullable<Awaited<ReturnType<typeof createCoworkingAdminBlock>>>
+    export type CreateCoworkingAdminBlockMutationBody = BodyType<CoworkingAdminBlockInput>
+    export type CreateCoworkingAdminBlockMutationError = ErrorType<ApiError>
+    export type CreateCoworkingAdminBlockMutationVariables = {data: BodyType<CoworkingAdminBlockInput>}
+
+    /**
+ * @summary Block one desk for a selected day
+ */
+export const useCreateCoworkingAdminBlock = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoworkingAdminBlock>>, TError,CreateCoworkingAdminBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCoworkingAdminBlock>>,
+        TError,
+        CreateCoworkingAdminBlockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCoworkingAdminBlockMutationOptions(options), queryClient);
+    }
+
+export const getDeleteCoworkingAdminBlockUrl = (deskId: number,
+    date: string,) => {
+
+
+
+
+  return `/api/coworking/admin/blocks/${deskId}/${date}`
+}
+
+/**
+ * @summary Unblock a desk for a selected day
+ */
+export const deleteCoworkingAdminBlock = async (deskId: number,
+    date: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteCoworkingAdminBlockUrl(deskId,date),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCoworkingAdminBlockMutationKey = () => ['deleteCoworkingAdminBlock'] as const;
+
+export const getDeleteCoworkingAdminBlockMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>, TError,DeleteCoworkingAdminBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>, TError,DeleteCoworkingAdminBlockMutationVariables, TContext> => {
+
+const mutationKey = getDeleteCoworkingAdminBlockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>, DeleteCoworkingAdminBlockMutationVariables> = (props) => {
+          const {deskId,date} = props ?? {};
+
+          return  deleteCoworkingAdminBlock(deskId,date,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCoworkingAdminBlockMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>>
+
+    export type DeleteCoworkingAdminBlockMutationError = ErrorType<ApiError>
+    export type DeleteCoworkingAdminBlockMutationVariables = {deskId: number;date: string}
+
+    /**
+ * @summary Unblock a desk for a selected day
+ */
+export const useDeleteCoworkingAdminBlock = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>, TError,DeleteCoworkingAdminBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCoworkingAdminBlock>>,
+        TError,
+        DeleteCoworkingAdminBlockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCoworkingAdminBlockMutationOptions(options), queryClient);
     }
 

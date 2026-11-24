@@ -5,17 +5,18 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CoworkingAvailabilityResponseCurrency } from './coworkingAvailabilityResponseCurrency';
+import type { CoworkingDesk } from './coworkingDesk';
 
 export interface CoworkingAvailabilityResponse {
-  available: boolean;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /** @minimum 0 */
+  dailyRateCents: number;
+  currency: CoworkingAvailabilityResponseCurrency;
   /**
-     * @minimum 0
-     * @maximum 30
+     * @minItems 12
+     * @maxItems 12
      */
-  remainingPlaces: number;
-  /**
-     * @minimum 1
-     * @maximum 30
-     */
-  requestedPeople: number;
+  desks: CoworkingDesk[];
 }

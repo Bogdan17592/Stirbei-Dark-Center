@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'wouter';
 import { useLang } from '@/lib/i18n';
 import { img } from '@/components/site/Header';
 import { floorImages } from './data';
@@ -25,9 +26,9 @@ export function CoworkHero() {
             <a href="#booking" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-semibold tracking-wide hover:bg-stone transition-colors" data-testid="button-cowork-hero-cta">
               {t.cw.cta}<ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-            <a href="#floors" className="group inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone transition-colors" data-testid="link-cowork-floors">
-              <ArrowDown className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />{t.cw.seeFloors}
-            </a>
+            <Link href="/coworking/admin" className="link-line pb-1 font-mono text-[10px] uppercase tracking-[.14em] text-stone/55 transition-colors hover:text-bronze" data-testid="link-cowork-admin-hero">
+              {t.nav.contact === 'Contact' ? 'Staff access' : 'Acces echipă'}
+            </Link>
           </div>
         </div>
         <div className="lg:col-span-5 relative">

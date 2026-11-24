@@ -13,7 +13,54 @@ export interface ApiError {
   error: string;
 }
 
-export interface CoworkingReservationInput {
+export type CoworkingDeskStatus = typeof CoworkingDeskStatus[keyof typeof CoworkingDeskStatus];
+
+
+export const CoworkingDeskStatus = {
+  available: 'available',
+  reserved: 'reserved',
+  blocked: 'blocked',
+} as const;
+
+export interface CoworkingDesk {
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  deskId: number;
+  status: CoworkingDeskStatus;
+}
+
+export type CoworkingAvailabilityResponseCurrency = typeof CoworkingAvailabilityResponseCurrency[keyof typeof CoworkingAvailabilityResponseCurrency];
+
+
+export const CoworkingAvailabilityResponseCurrency = {
+  ron: 'ron',
+} as const;
+
+export interface CoworkingAvailabilityResponse {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /** @minimum 0 */
+  dailyRateCents: number;
+  currency: CoworkingAvailabilityResponseCurrency;
+  /**
+     * @minItems 12
+     * @maxItems 12
+     */
+  desks: CoworkingDesk[];
+}
+
+export interface CoworkingCheckoutInput {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /**
+     * @minItems 1
+     * @maxItems 12
+     * @items.minimum 1
+     * @items.maximum 12
+     */
+  deskIds: number[];
   /**
      * @minLength 2
      * @maxLength 120
@@ -21,70 +68,161 @@ export interface CoworkingReservationInput {
   name: string;
   /** @maxLength 254 */
   email: string;
+}
+
+export type CoworkingCheckoutResponseCurrency = typeof CoworkingCheckoutResponseCurrency[keyof typeof CoworkingCheckoutResponseCurrency];
+
+
+export const CoworkingCheckoutResponseCurrency = {
+  ron: 'ron',
+} as const;
+
+export interface CoworkingCheckoutResponse {
+  checkoutUrl: string;
+  reservationId: string;
+  /** @minimum 1 */
+  amountCents: number;
+  currency: CoworkingCheckoutResponseCurrency;
+}
+
+export type CoworkingCheckoutStatusResponseStatus = typeof CoworkingCheckoutStatusResponseStatus[keyof typeof CoworkingCheckoutStatusResponseStatus];
+
+
+export const CoworkingCheckoutStatusResponseStatus = {
+  pending: 'pending',
+  paid: 'paid',
+  expired: 'expired',
+  failed: 'failed',
+} as const;
+
+export type CoworkingCheckoutStatusResponseCurrency = typeof CoworkingCheckoutStatusResponseCurrency[keyof typeof CoworkingCheckoutStatusResponseCurrency];
+
+
+export const CoworkingCheckoutStatusResponseCurrency = {
+  ron: 'ron',
+} as const;
+
+export interface CoworkingCheckoutStatusResponse {
+  reservationId: string;
+  status: CoworkingCheckoutStatusResponseStatus;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
   /**
-     * @maxLength 16
-     * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+     * @items.minimum 1
+     * @items.maximum 12
      */
-  startLocal: string;
+  deskIds: number[];
+  /** @minimum 1 */
+  amountCents: number;
+  currency: CoworkingCheckoutStatusResponseCurrency;
+}
+
+export interface CoworkingAdminSessionInput {
   /**
-     * @maxLength 16
-     * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+     * @minLength 1
+     * @maxLength 256
      */
-  endLocal: string;
+  password: string;
+}
+
+export interface CoworkingAdminSessionResponse {
+  authenticated: boolean;
+}
+
+export type CoworkingAdminDeskStatus = typeof CoworkingAdminDeskStatus[keyof typeof CoworkingAdminDeskStatus];
+
+
+export const CoworkingAdminDeskStatus = {
+  available: 'available',
+  reserved: 'reserved',
+  blocked: 'blocked',
+} as const;
+
+export interface CoworkingAdminDesk {
   /**
      * @minimum 1
-     * @maximum 30
+     * @maximum 12
      */
-  people: number;
+  deskId: number;
+  status: CoworkingAdminDeskStatus;
+  /** @nullable */
+  reservationId: string | null;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  email: string | null;
 }
 
-export interface CoworkingReservation {
-  id: number;
-  name: string;
-  startAt: string;
-  endAt: string;
-  people: number;
-  createdAt: string;
-}
+export type CoworkingAdminOverviewCurrency = typeof CoworkingAdminOverviewCurrency[keyof typeof CoworkingAdminOverviewCurrency];
 
-export interface CoworkingAvailabilityResponse {
-  available: boolean;
+
+export const CoworkingAdminOverviewCurrency = {
+  ron: 'ron',
+} as const;
+
+export interface CoworkingAdminOverview {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /** @minimum 0 */
+  dailyRateCents: number;
+  currency: CoworkingAdminOverviewCurrency;
   /**
-     * @minimum 0
-     * @maximum 30
+     * @minItems 12
+     * @maxItems 12
      */
-  remainingPlaces: number;
+  desks: CoworkingAdminDesk[];
+}
+
+export interface CoworkingAdminSettingsInput {
   /**
      * @minimum 1
-     * @maximum 30
+     * @maximum 100000000
      */
-  requestedPeople: number;
+  dailyRateCents: number;
 }
 
-export interface CoworkingCapacityConflict {
-  error: string;
+export type CoworkingAdminSettingsCurrency = typeof CoworkingAdminSettingsCurrency[keyof typeof CoworkingAdminSettingsCurrency];
+
+
+export const CoworkingAdminSettingsCurrency = {
+  ron: 'ron',
+} as const;
+
+export interface CoworkingAdminSettings {
+  /** @minimum 1 */
+  dailyRateCents: number;
+  currency: CoworkingAdminSettingsCurrency;
+}
+
+export interface CoworkingAdminBlockInput {
   /**
-     * @minimum 0
-     * @maximum 30
+     * @minimum 1
+     * @maximum 12
      */
-  remainingPlaces: number;
+  deskId: number;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
 }
 
 export type GetCoworkingAvailabilityParams = {
 /**
- * @maxLength 16
- * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+ * @pattern ^\d{4}-\d{2}-\d{2}$
  */
-startLocal: string;
+date: string;
+};
+
+export type GetCoworkingCheckoutStatusParams = {
 /**
- * @maxLength 16
- * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+ * @minLength 1
+ * @maxLength 255
  */
-endLocal: string;
+sessionId: string;
+};
+
+export type GetCoworkingAdminOverviewParams = {
 /**
- * @minimum 1
- * @maximum 30
+ * @pattern ^\d{4}-\d{2}-\d{2}$
  */
-people: number;
+date: string;
 };
 

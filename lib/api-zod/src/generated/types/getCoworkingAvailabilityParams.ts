@@ -8,18 +8,7 @@
 
 export type GetCoworkingAvailabilityParams = {
 /**
- * @maxLength 16
- * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+ * @pattern ^\d{4}-\d{2}-\d{2}$
  */
-startLocal: string;
-/**
- * @maxLength 16
- * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
- */
-endLocal: string;
-/**
- * @minimum 1
- * @maximum 30
- */
-people: number;
+date: string;
 };

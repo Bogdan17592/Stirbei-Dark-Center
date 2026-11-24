@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import coworkingRouter from "./coworking";
+import coworkingRouter from "./coworking-booking";
 import healthRouter from "./health";
 
 const router: IRouter = Router();
