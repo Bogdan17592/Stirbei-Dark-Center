@@ -51,7 +51,9 @@ export const GetCoworkingAvailabilityResponse = zod.object({
 /**
  * @summary Hold selected desks and create a Stripe checkout
  */
-export const createCoworkingCheckoutBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCoworkingCheckoutBodyDatesItemRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCoworkingCheckoutBodyDatesMax = 31;
+
 export const createCoworkingCheckoutBodyDeskIdsItemMax = 12;
 
 export const createCoworkingCheckoutBodyDeskIdsMax = 12;
@@ -64,7 +66,7 @@ export const createCoworkingCheckoutBodyEmailMax = 254;
 
 
 export const CreateCoworkingCheckoutBody = zod.object({
-  "date": zod.string().regex(createCoworkingCheckoutBodyDateRegExp),
+  "dates": zod.array(zod.string().regex(createCoworkingCheckoutBodyDatesItemRegExp)).min(1).max(createCoworkingCheckoutBodyDatesMax),
   "deskIds": zod.array(zod.number().int().min(1).max(createCoworkingCheckoutBodyDeskIdsItemMax)).min(1).max(createCoworkingCheckoutBodyDeskIdsMax),
   "name": zod.string().min(createCoworkingCheckoutBodyNameMin).max(createCoworkingCheckoutBodyNameMax),
   "email": zod.string().email().max(createCoworkingCheckoutBodyEmailMax)
@@ -93,6 +95,9 @@ export const GetCoworkingCheckoutStatusQueryParams = zod.object({
 })
 
 export const getCoworkingCheckoutStatusResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoworkingCheckoutStatusResponseDatesItemRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoworkingCheckoutStatusResponseDatesMax = 31;
+
 export const getCoworkingCheckoutStatusResponseDeskIdsItemMax = 12;
 
 
@@ -102,6 +107,7 @@ export const GetCoworkingCheckoutStatusResponse = zod.object({
   "reservationId": zod.string().uuid(),
   "status": zod.enum(['pending', 'paid', 'expired', 'failed']),
   "date": zod.string().regex(getCoworkingCheckoutStatusResponseDateRegExp),
+  "dates": zod.array(zod.string().regex(getCoworkingCheckoutStatusResponseDatesItemRegExp)).min(1).max(getCoworkingCheckoutStatusResponseDatesMax),
   "deskIds": zod.array(zod.number().int().min(1).max(getCoworkingCheckoutStatusResponseDeskIdsItemMax)),
   "amountCents": zod.number().int().min(1),
   "currency": zod.enum(['ron'])
@@ -116,6 +122,9 @@ export const CancelCoworkingCheckoutBody = zod.object({
 })
 
 export const cancelCoworkingCheckoutResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const cancelCoworkingCheckoutResponseDatesItemRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const cancelCoworkingCheckoutResponseDatesMax = 31;
+
 export const cancelCoworkingCheckoutResponseDeskIdsItemMax = 12;
 
 
@@ -125,6 +134,7 @@ export const CancelCoworkingCheckoutResponse = zod.object({
   "reservationId": zod.string().uuid(),
   "status": zod.enum(['pending', 'paid', 'expired', 'failed']),
   "date": zod.string().regex(cancelCoworkingCheckoutResponseDateRegExp),
+  "dates": zod.array(zod.string().regex(cancelCoworkingCheckoutResponseDatesItemRegExp)).min(1).max(cancelCoworkingCheckoutResponseDatesMax),
   "deskIds": zod.array(zod.number().int().min(1).max(cancelCoworkingCheckoutResponseDeskIdsItemMax)),
   "amountCents": zod.number().int().min(1),
   "currency": zod.enum(['ron'])

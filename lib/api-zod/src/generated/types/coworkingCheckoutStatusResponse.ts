@@ -14,6 +14,12 @@ export interface CoworkingCheckoutStatusResponse {
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   date: string;
   /**
+     * @minItems 1
+     * @maxItems 31
+     * @items.pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  dates: string[];
+  /**
      * @items.minimum 1
      * @items.maximum 12
      */

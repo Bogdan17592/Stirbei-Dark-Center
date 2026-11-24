@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, arrayContains, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   CreateCoworkingAdminBlockBody,
@@ -43,6 +43,7 @@ const router: IRouter = Router();
 const DESK_IDS = Array.from({ length: 12 }, (_value, index) => index + 1);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const HOLD_LENGTH_MS = 35 * 60 * 1000;
+const DEFAULT_DAILY_RATE_CENTS = 8000;
 
 type Settings = {
   dailyRateCents: number;
@@ -77,12 +78,14 @@ async function loadSettings(): Promise<Settings> {
     .select()
     .from(coworkingSettingsTable)
     .where(eq(coworkingSettingsTable.id, 1));
-  return settings ?? {
-    dailyRateCents: 0,
-    currency: "ron",
-    stripeProductId: null,
-    stripePriceId: null,
-  };
+  return settings
+    ? { ...settings, dailyRateCents: settings.dailyRateCents || DEFAULT_DAILY_RATE_CENTS }
+    : {
+        dailyRateCents: DEFAULT_DAILY_RATE_CENTS,
+        currency: "ron",
+        stripeProductId: null,
+        stripePriceId: null,
+      };
 }
 
 async function expirePendingBookings(): Promise<void> {
@@ -95,7 +98,60 @@ async function expirePendingBookings(): Promise<void> {
     ));
 }
 
-async function activeBookingsForDate(bookingDate: string) {
+async function ensureStripeRate(): Promise<Settings> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(741982303)`);
+    const [current] = await tx.select().from(coworkingSettingsTable)
+      .where(eq(coworkingSettingsTable.id, 1));
+    if (current?.stripePriceId && current.dailyRateCents > 0) {
+      return {
+        dailyRateCents: current.dailyRateCents,
+        currency: current.currency,
+        stripeProductId: current.stripeProductId,
+        stripePriceId: current.stripePriceId,
+      };
+    }
+
+    const dailyRateCents = current?.dailyRateCents || DEFAULT_DAILY_RATE_CENTS;
+    const { productId, priceId } = await createDailyDeskPrice(
+      dailyRateCents,
+      current?.stripeProductId ?? null,
+    );
+    await tx.insert(coworkingSettingsTable)
+      .values({
+        id: 1,
+        dailyRateCents,
+        currency: "ron",
+        stripeProductId: productId,
+        stripePriceId: priceId,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: coworkingSettingsTable.id,
+        set: {
+          dailyRateCents,
+          currency: "ron",
+          stripeProductId: productId,
+          stripePriceId: priceId,
+          updatedAt: new Date(),
+        },
+      });
+    return { dailyRateCents, currency: "ron", stripeProductId: productId, stripePriceId: priceId };
+  });
+}
+
+function dateSelectionFilter(dates: string[]) {
+  return or(...dates.flatMap((date) => [
+    eq(coworkingBookingsTable.bookingDate, date),
+    arrayContains(coworkingBookingsTable.bookingDates, [date]),
+  ]));
+}
+
+function datesForBooking(booking: { bookingDate: string; bookingDates: string[] | null }) {
+  return booking.bookingDates?.length ? booking.bookingDates : [booking.bookingDate];
+}
+
+async function activeBookingsForDates(dates: string[]) {
   const now = new Date();
   const bookings = await db
     .select({
@@ -105,19 +161,23 @@ async function activeBookingsForDate(bookingDate: string) {
       email: coworkingBookingsTable.email,
       status: coworkingBookingsTable.status,
       holdExpiresAt: coworkingBookingsTable.holdExpiresAt,
+      bookingDate: coworkingBookingsTable.bookingDate,
+      bookingDates: coworkingBookingsTable.bookingDates,
     })
     .from(coworkingBookingsTable)
-    .where(eq(coworkingBookingsTable.bookingDate, bookingDate));
+    .where(dateSelectionFilter(dates));
   return bookings.filter((booking) =>
-    booking.status === "paid"
+    datesForBooking(booking).some((date) => dates.includes(date))
+    && (booking.status === "paid"
     || (booking.status === "pending" && booking.holdExpiresAt.getTime() > now.getTime()),
+    ),
   );
 }
 
 async function statusesForDate(bookingDate: string) {
   await expirePendingBookings();
   const [bookings, blocks] = await Promise.all([
-    activeBookingsForDate(bookingDate),
+    activeBookingsForDates([bookingDate]),
     db.select({ deskId: coworkingDeskBlocksTable.deskId })
       .from(coworkingDeskBlocksTable)
       .where(eq(coworkingDeskBlocksTable.bookingDate, bookingDate)),
@@ -180,10 +240,11 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
     name: parsed.data.name.trim(),
     email: parsed.data.email.trim().toLowerCase(),
     deskIds: [...new Set(parsed.data.deskIds)].sort((a, b) => a - b),
+    dates: [...new Set(parsed.data.dates)].sort(),
   };
   if (
-    !isCalendarDate(input.date)
-    || input.date < bucharestToday()
+    input.dates.length !== parsed.data.dates.length
+    || input.dates.some((date) => !isCalendarDate(date) || date < bucharestToday())
     || input.deskIds.length !== parsed.data.deskIds.length
     || input.deskIds.length === 0
     || input.deskIds.some((deskId) => !DESK_IDS.includes(deskId))
@@ -194,13 +255,9 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
     return;
   }
 
-  const settings = await loadSettings();
-  if (settings.dailyRateCents < 1 || !settings.stripePriceId) {
-    res.status(503).json(apiError("Online booking is not available until the daily rate is configured."));
-    return;
-  }
+  const settings = await ensureStripeRate();
 
-  const amountCents = settings.dailyRateCents * input.deskIds.length;
+  const amountCents = settings.dailyRateCents * input.deskIds.length * input.dates.length;
   if (!Number.isSafeInteger(amountCents) || amountCents < 1) {
     res.status(400).json(apiError("The selected booking total is invalid."));
     return;
@@ -216,29 +273,37 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
           deskIds: coworkingBookingsTable.deskIds,
           status: coworkingBookingsTable.status,
           holdExpiresAt: coworkingBookingsTable.holdExpiresAt,
+          bookingDate: coworkingBookingsTable.bookingDate,
+          bookingDates: coworkingBookingsTable.bookingDates,
         })
         .from(coworkingBookingsTable)
-        .where(eq(coworkingBookingsTable.bookingDate, input.date));
-      const reserved = new Set(
-        existingBookings
-          .filter((row) => row.status === "paid"
-            || (row.status === "pending" && row.holdExpiresAt.getTime() > Date.now()))
-          .flatMap((row) => row.deskIds),
-      );
+        .where(dateSelectionFilter(input.dates));
+      const reservedByDate = new Map(input.dates.map((date) => [date, new Set<number>()]));
+      for (const row of existingBookings) {
+        if (row.status !== "paid" && !(row.status === "pending" && row.holdExpiresAt.getTime() > Date.now())) continue;
+        for (const date of datesForBooking(row)) {
+          if (!input.dates.includes(date)) continue;
+          for (const deskId of row.deskIds) reservedByDate.get(date)?.add(deskId);
+        }
+      }
       const blocks = await tx
-        .select({ deskId: coworkingDeskBlocksTable.deskId })
+        .select({ deskId: coworkingDeskBlocksTable.deskId, bookingDate: coworkingDeskBlocksTable.bookingDate })
         .from(coworkingDeskBlocksTable)
         .where(and(
-          eq(coworkingDeskBlocksTable.bookingDate, input.date),
+          inArray(coworkingDeskBlocksTable.bookingDate, input.dates),
           inArray(coworkingDeskBlocksTable.deskId, input.deskIds),
         ));
-      const unavailable = new Set([...reserved, ...blocks.map((block) => block.deskId)]);
-      if (input.deskIds.some((deskId) => unavailable.has(deskId))) return null;
+      const blockedByDate = new Map(input.dates.map((date) => [date, new Set<number>()]));
+      for (const block of blocks) blockedByDate.get(block.bookingDate)?.add(block.deskId);
+      if (input.dates.some((date) => input.deskIds.some((deskId) =>
+        reservedByDate.get(date)?.has(deskId) || blockedByDate.get(date)?.has(deskId),
+      ))) return null;
 
       const [created] = await tx
         .insert(coworkingBookingsTable)
         .values({
-          bookingDate: input.date,
+          bookingDate: input.dates[0],
+          bookingDates: input.dates,
           deskIds: input.deskIds,
           name: input.name,
           email: input.email,
@@ -268,10 +333,10 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
     const session = await createDailyDeskCheckout({
       priceId: settings.stripePriceId,
       amountCents,
-      quantity: input.deskIds.length,
+      quantity: input.deskIds.length * input.dates.length,
       customerEmail: input.email,
       reservationId: booking.id,
-      bookingDate: input.date,
+      bookingDates: input.dates,
       deskIds: input.deskIds,
       origin,
       expiresAt: holdExpiresAt,
@@ -327,10 +392,14 @@ router.get("/coworking/checkout-status", async (req, res): Promise<void> => {
       res.status(404).json(apiError("The reservation could not be found."));
       return;
     }
+    const bookingDates = datesForBooking(booking);
+    const metadataDates = session.metadata?.bookingDates?.split(",").filter(Boolean)
+      ?? [session.metadata?.bookingDate ?? booking.bookingDate];
     if (
       session.amount_total !== booking.amountCents
       || session.currency !== booking.currency
-      || session.metadata?.bookingDate !== booking.bookingDate
+      || JSON.stringify([...metadataDates].sort()) !== JSON.stringify([...bookingDates].sort())
+      || session.metadata?.deskIds !== booking.deskIds.join(",")
     ) {
       res.status(400).json(apiError("The checkout details do not match this reservation."));
       return;
@@ -359,6 +428,7 @@ router.get("/coworking/checkout-status", async (req, res): Promise<void> => {
       reservationId: booking.id,
       status,
       date: booking.bookingDate,
+      dates: bookingDates,
       deskIds: booking.deskIds,
       amountCents: booking.amountCents,
       currency: booking.currency,
@@ -437,6 +507,7 @@ router.post("/coworking/checkout-cancel", async (req, res): Promise<void> => {
       reservationId: booking.id,
       status,
       date: booking.bookingDate,
+      dates: datesForBooking(booking),
       deskIds: booking.deskIds,
       amountCents: booking.amountCents,
       currency: booking.currency,
@@ -556,7 +627,7 @@ router.post("/coworking/admin/blocks", async (req, res): Promise<void> => {
           holdExpiresAt: coworkingBookingsTable.holdExpiresAt,
         })
         .from(coworkingBookingsTable)
-        .where(eq(coworkingBookingsTable.bookingDate, parsed.data.date));
+        .where(dateSelectionFilter([parsed.data.date]));
       const alreadyReserved = bookings.some((booking) =>
         (booking.status === "paid"
           || (booking.status === "pending" && booking.holdExpiresAt.getTime() > Date.now()))

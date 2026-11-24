@@ -9,6 +9,7 @@ import { Gallery } from '@/components/site/Gallery';
 import { Contact } from '@/components/site/Contact';
 import { CoworkHero } from '@/components/coworking/CoworkHero';
 import { CoworkForm } from '@/components/coworking/CoworkForm';
+import { CoworkCheckout } from '@/components/coworking/CoworkCheckout';
 import { CoworkAdmin } from '@/components/coworking/CoworkAdmin';
 
 /** Resets scroll on route change, or scrolls to a hash target (e.g. /#spaces) once the page has rendered. */
@@ -43,6 +44,7 @@ const CoworkingPage = () => (
     <CoworkForm />
   </PageShell>
 );
+const CoworkingCheckoutPage = () => <PageShell page="coworking"><CoworkCheckout /></PageShell>;
 const CoworkingAdminPage = () => <PageShell page="coworking"><CoworkAdmin /></PageShell>;
 
 function NotFound() {
@@ -71,6 +73,7 @@ function App() {
           <Route path="/gallery" component={GalleryPage} />
           <Route path="/contact" component={ContactPage} />
           <Route path="/coworking/admin" component={CoworkingAdminPage} />
+          <Route path="/coworking/checkout" component={CoworkingCheckoutPage} />
           <Route path="/coworking" component={CoworkingPage} />
           <Route component={NotFound} />
         </Switch>

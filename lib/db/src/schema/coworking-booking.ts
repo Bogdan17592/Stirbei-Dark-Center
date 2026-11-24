@@ -15,6 +15,7 @@ export const coworkingBookingsTable = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     bookingDate: date("booking_date", { mode: "string" }).notNull(),
+    bookingDates: date("booking_dates", { mode: "string" }).array(),
     deskIds: integer("desk_ids").array().notNull(),
     name: text("name").notNull(),
     email: text("email").notNull(),

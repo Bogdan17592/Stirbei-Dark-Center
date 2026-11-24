@@ -75,7 +75,7 @@ export async function createDailyDeskCheckout(input: {
   quantity: number;
   customerEmail: string;
   reservationId: string;
-  bookingDate: string;
+  bookingDates: string[];
   deskIds: number[];
   origin: string;
   expiresAt: Date;
@@ -86,11 +86,12 @@ export async function createDailyDeskCheckout(input: {
     "line_items[0][quantity]": String(input.quantity),
     customer_email: input.customerEmail,
     client_reference_id: input.reservationId,
-    success_url: `${input.origin}/coworking?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${input.origin}/coworking?checkout=cancel&reservation_id=${encodeURIComponent(input.reservationId)}`,
+    success_url: `${input.origin}/coworking/checkout?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${input.origin}/coworking/checkout?checkout=cancel&reservation_id=${encodeURIComponent(input.reservationId)}`,
     expires_at: String(Math.floor(input.expiresAt.getTime() / 1000)),
     "metadata[reservationId]": input.reservationId,
-    "metadata[bookingDate]": input.bookingDate,
+    "metadata[bookingDate]": input.bookingDates[0],
+    "metadata[bookingDates]": input.bookingDates.join(","),
     "metadata[deskIds]": input.deskIds.join(","),
     "metadata[amountCents]": String(input.amountCents),
   });
