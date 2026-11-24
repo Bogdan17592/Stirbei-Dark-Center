@@ -28,19 +28,52 @@ export function CoworkForm() {
   const [dates, setDates] = useState<string[]>([]);
   const [deskCount, setDeskCount] = useState(1);
   const [dateLimitReached, setDateLimitReached] = useState(false);
+  const daysInVisibleMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const calendarMonthDates = Array.from({ length: daysInVisibleMonth }, (_, index) =>
+    dateKey(new Date(month.getFullYear(), month.getMonth(), index + 1, 12)),
+  ).filter((date) => date >= today);
+  const availabilityOptions = (date: string) => getGetCoworkingAvailabilityQueryOptions({ date }, {
+    query: {
+      staleTime: 0,
+      refetchOnMount: 'always',
+      refetchOnWindowFocus: true,
+      refetchInterval: 60_000,
+    },
+  });
   const rateQuery = useQuery({
     ...getGetCoworkingAvailabilityQueryOptions({ date: today }),
     staleTime: 0,
     refetchOnMount: 'always',
   });
   const availabilityQueries = useQueries({
-    queries: dates.map((date) => getGetCoworkingAvailabilityQueryOptions({ date }, {
-      query: { staleTime: 0, refetchOnMount: 'always' },
-    })),
+    queries: dates.map(availabilityOptions),
+  });
+  const calendarQueries = useQueries({
+    queries: calendarMonthDates.map(availabilityOptions),
   });
   const allLoaded = dates.length > 0 && availabilityQueries.every((query) => query.data);
   const hasLoadError = availabilityQueries.some((query) => query.isError);
+  const hasCalendarError = calendarQueries.some((query) => query.isError);
   const rate = availabilityQueries.find((query) => query.data)?.data ?? rateQuery.data;
+  const availabilityByDate = new Map<string, NonNullable<(typeof availabilityQueries)[number]['data']>>();
+  calendarMonthDates.forEach((date, index) => {
+    const data = calendarQueries[index]?.data;
+    if (data) availabilityByDate.set(date, data);
+  });
+  dates.forEach((date, index) => {
+    const data = availabilityQueries[index]?.data;
+    if (data) availabilityByDate.set(date, data);
+  });
+  const unavailableDates = new Set(
+    [...availabilityByDate.entries()]
+      .filter(([, data]) => data.desks.every((desk) => desk.status !== 'available'))
+      .map(([date]) => date),
+  );
+  const fullyBookedDates = new Set(
+    [...availabilityByDate.entries()]
+      .filter(([, data]) => data.desks.every((desk) => desk.status === 'reserved'))
+      .map(([date]) => date),
+  );
   const commonAvailableDeskIds = allLoaded && !hasLoadError
     ? availabilityQueries[0].data!.desks
       .filter((desk) => desk.status === 'available'
@@ -67,6 +100,9 @@ export function CoworkForm() {
     loading: 'Verificăm disponibilitatea…', loadError: 'Disponibilitatea nu a putut fi încărcată.',
     noAvailability: 'Nu mai sunt suficiente birouri libere pentru toate zilele alese.',
     availableCountOne: 'birou disponibil pentru toate zilele', availableCountMany: 'birouri disponibile pentru toate zilele',
+    fullyBooked: 'Complet ocupat', unavailable: 'Indisponibil', unavailableLegend: 'Ocupat / indisponibil',
+    selectedDay: 'Zi selectată', calendarLoading: 'Încărcăm disponibilitatea zilelor...',
+    calendarError: 'Nu am putut verifica toate zilele. Reîncearcă în câteva momente.',
     noDays: 'Nicio zi selectată încă.',
     maxDates: 'Poți selecta cel mult 31 de zile pentru o rezervare.', moreDates: 'alte zile',
     previousMonth: 'Luna precedentă', nextMonth: 'Luna următoare', admin: 'Acces echipă',
@@ -81,6 +117,9 @@ export function CoworkForm() {
     loading: 'Checking availability…', loadError: 'Availability could not be loaded.',
     noAvailability: 'There are not enough desks available for all selected dates.',
     availableCountOne: 'desk available for every selected date', availableCountMany: 'desks available for every selected date',
+    fullyBooked: 'Fully booked', unavailable: 'Unavailable', unavailableLegend: 'Fully booked / unavailable',
+    selectedDay: 'Selected day', calendarLoading: 'Loading date availability...',
+    calendarError: 'We could not check every date. Please try again shortly.',
     noDays: 'No dates selected yet.',
     maxDates: 'You can select up to 31 days per booking.', moreDates: 'more days',
     previousMonth: 'Previous month', nextMonth: 'Next month', admin: 'Staff access',
@@ -98,14 +137,20 @@ export function CoworkForm() {
   const firstOfMonth = new Date(month.getFullYear(), month.getMonth(), 1, 12);
   const firstOfCurrentMonth = dateFromKey(`${today.slice(0, 7)}-01`);
   const canGoPrevious = firstOfMonth > firstOfCurrentMonth;
-  const leadingDays = (firstOfMonth.getDay() + 6) % 7;
-  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const cellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+  const startDayOfMonth = firstOfMonth.getFullYear() === firstOfCurrentMonth.getFullYear()
+    && firstOfMonth.getMonth() === firstOfCurrentMonth.getMonth()
+    ? Number(today.slice(-2))
+    : 1;
+  const calendarStart = new Date(month.getFullYear(), month.getMonth(), startDayOfMonth, 12);
+  const leadingDays = (calendarStart.getDay() + 6) % 7;
+  const remainingDays = daysInVisibleMonth - startDayOfMonth + 1;
+  const cellCount = Math.ceil((leadingDays + remainingDays) / 7) * 7;
   const calendarDays = Array.from({ length: cellCount }, (_, index) => {
-    const dayNumber = index - leadingDays + 1;
-    return dayNumber > 0 && dayNumber <= daysInMonth
+    const dayNumber = startDayOfMonth + index - leadingDays;
+    const date = dayNumber >= startDayOfMonth && dayNumber <= daysInVisibleMonth
       ? new Date(month.getFullYear(), month.getMonth(), dayNumber, 12)
       : null;
+    return date;
   });
   const toggleDate = (value: string) => {
     if (dates.includes(value)) {
@@ -158,34 +203,44 @@ export function CoworkForm() {
                 {calendarDays.map((day, index) => {
                   if (!day) return <span key={`empty-${index}`} aria-hidden="true" className="aspect-square" />;
                   const value = dateKey(day);
-                  const isPast = value < today;
                   const isSelected = dates.includes(value);
                   const isToday = value === today;
+                  const isFullyBooked = fullyBookedDates.has(value);
+                  const isUnavailable = unavailableDates.has(value);
+                  const dayAvailabilityLabel = isFullyBooked ? copy.fullyBooked : copy.unavailable;
                   return (
                     <button
                       key={value}
                       type="button"
-                      disabled={isPast}
+                      disabled={isUnavailable}
                       aria-current={isToday ? 'date' : undefined}
-                      aria-label={dateLongLabel(value)}
+                      aria-label={isUnavailable ? `${dateLongLabel(value)} — ${dayAvailabilityLabel}` : dateLongLabel(value)}
+                      title={isUnavailable ? dayAvailabilityLabel : undefined}
                       aria-pressed={isSelected}
                       onClick={() => toggleDate(value)}
-                      className={`grid aspect-square min-h-10 place-items-center rounded-sm border text-sm tabular-nums transition-colors sm:min-h-12 ${
-                        isSelected
+                      className={`relative grid aspect-square min-h-10 place-items-center rounded-sm border text-sm tabular-nums transition-colors sm:min-h-12 ${
+                        isUnavailable
+                          ? 'cursor-not-allowed border-destructive/20 bg-destructive/[.04] text-stone/35 line-through decoration-destructive/55'
+                          : isSelected
                           ? 'border-bronze bg-bronze font-semibold text-background shadow-sm'
-                          : isPast
-                            ? 'cursor-not-allowed border-transparent text-stone/20'
-                            : isToday
-                              ? 'border-bronze/55 bg-bronze/[.08] font-medium text-bronze hover:bg-bronze/15'
-                              : 'border-transparent text-stone/85 hover:border-bronze/45 hover:bg-bronze/10 hover:text-foreground'
+                          : isToday
+                            ? 'border-bronze/55 bg-bronze/[.08] font-medium text-bronze hover:bg-bronze/15'
+                            : 'border-transparent text-stone/85 hover:border-bronze/45 hover:bg-bronze/10 hover:text-foreground'
                       }`}
                       data-testid={`button-cowork-date-${value}`}
+                      data-fully-booked={isFullyBooked}
+                      data-unavailable={isUnavailable}
                     >
                       {day.getDate()}
+                      {isUnavailable && <span aria-hidden="true" className="absolute bottom-1.5 size-1 rounded-full bg-destructive" />}
                     </button>
                   );
                 })}
               </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone/60">
+              <span className="inline-flex items-center gap-2"><i className="size-2 rounded-full bg-bronze" />{copy.selectedDay}</span>
+              <span className="inline-flex items-center gap-2"><i className="size-2 rounded-full bg-destructive" />{copy.unavailableLegend}</span>
             </div>
             {dates.length > 0
               ? <div className="mt-4 flex flex-wrap gap-2" aria-label={copy.selectedDates} data-testid="list-cowork-selected-dates">
@@ -197,6 +252,8 @@ export function CoworkForm() {
             {dates.length > 0 && !allLoaded && !hasLoadError && <p className="mt-3 text-xs text-stone/60" role="status" data-testid="status-cowork-availability-loading">{copy.loading}</p>}
             {hasLoadError && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-availability-error">{copy.loadError}</p>}
             {allLoaded && maxDeskCount === 0 && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-no-availability">{copy.noAvailability}</p>}
+            {calendarQueries.some((query) => query.isLoading) && <p className="mt-3 text-xs text-stone/50" role="status" data-testid="status-cowork-calendar-loading">{copy.calendarLoading}</p>}
+            {hasCalendarError && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-calendar-error">{copy.calendarError}</p>}
           </div>
 
           <aside className="h-fit rounded-sm border border-stone/15 bg-background/45 p-5 sm:p-6">
