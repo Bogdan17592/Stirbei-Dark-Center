@@ -33,8 +33,8 @@ The shared-office booking flow has 12 individually selectable desks, charged by 
 
 **How to apply:** Show exactly 12 desks and confirm a reservation only after Stripe reports successful payment. Calculate the total as desk count × selected days × current daily rate. Keep the daily rate editable by staff and do not claim an email confirmation is sent.
 
-The selection table should show the subtotal for each selected day and the grand total before the visitor continues to checkout.
+The co-working reservation picker should use a multi-select calendar for dates and a quantity dropdown for desks; show the daily rate and grand total in the summary instead of clickable desk tiles or a complex table.
 
-**Why:** The user said they did not like the selection module and wants the price calculated directly in the table while selecting multiple days.
+**Why:** The user found the earlier table and individually selectable desk tiles confusing and explicitly asked for a simpler calendar-and-quantity flow.
 
-**How to apply:** Keep each selected date visible as a row with its desk count and daily subtotal; keep the full order total beside the table and update it as dates or desks change.
+**How to apply:** Allow one or more future dates, set the quantity from 1 to the number of desks available across every selected day, and calculate the daily and full booking totals before checkout.
