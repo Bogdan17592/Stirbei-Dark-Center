@@ -40,6 +40,7 @@ export function CoworkForm() {
     label: 'Co-working · rezervare directă', heading: 'Alege zilele și birourile.',
     intro: 'Adaugă una sau mai multe zile. Birourile selectate se rezervă pentru fiecare zi aleasă.',
     date: 'Adaugă o zi', addDate: 'Adaugă ziua', selectedDates: 'Zile selectate',
+    dateColumn: 'Zi', desksColumn: 'Birouri', dayTotal: 'Total / zi', orderTotal: 'Total rezervare',
     desks: 'Alege birourile', hint: 'Selecția se aplică tuturor zilelor selectate.',
     available: 'Disponibil', reserved: 'Rezervat', blocked: 'Indisponibil', selected: 'Selectat',
     rate: 'Tarif / birou / zi', next: 'Continuă', choose: 'Selectează cel puțin un birou disponibil.',
@@ -49,6 +50,7 @@ export function CoworkForm() {
     label: 'Coworking · direct booking', heading: 'Choose your days and desks.',
     intro: 'Add one or more days. Your selected desks will be reserved for every chosen day.',
     date: 'Add a day', addDate: 'Add day', selectedDates: 'Selected days',
+    dateColumn: 'Day', desksColumn: 'Desks', dayTotal: 'Total / day', orderTotal: 'Booking total',
     desks: 'Choose desks', hint: 'Your desk selection applies to all selected days.',
     available: 'Available', reserved: 'Reserved', blocked: 'Unavailable', selected: 'Selected',
     rate: 'Rate / desk / day', next: 'Continue', choose: 'Select at least one available desk.',
@@ -68,6 +70,8 @@ export function CoworkForm() {
   };
   const checkoutHref = `/coworking/checkout?dates=${encodeURIComponent(dates.join(','))}&desks=${encodeURIComponent(selected.join(','))}`;
   const hasLoadError = availabilityQueries.some((query) => query.isError);
+  const dailyTotalCents = rate ? selected.length * rate.dailyRateCents : 0;
+  const totalCents = dailyTotalCents * dates.length;
 
   return (
     <section id="booking" className="cowork-wrap relative overflow-hidden border-y border-stone/10 py-16 md:py-24">
@@ -95,13 +99,30 @@ export function CoworkForm() {
             </div>
 
             <div className="mt-5">
-              <p className="booking-label">{copy.selectedDates}</p>
-              <div className="mt-2 flex flex-wrap gap-2" data-testid="list-cowork-dates">
-                {dates.map((date) => <span key={date} className="inline-flex items-center gap-2 border border-bronze/30 bg-bronze/[.06] px-3 py-2 text-xs text-stone/75">
-                  {dateLabel(date)}
-                  <button type="button" onClick={() => removeDate(date)} aria-label={`${copy.remove}: ${dateLabel(date)}`} className="text-stone/45 transition-colors hover:text-bronze" data-testid={`button-remove-date-${date}`}><X size={13} /></button>
-                </span>)}
-                {!dates.length && <p className="text-xs text-stone/45">{copy.noDays}</p>}
+              <div className="flex items-center justify-between gap-3">
+                <p className="booking-label">{copy.selectedDates}</p>
+                <span className="font-mono text-[9px] uppercase tracking-[.12em] text-stone/40">{dates.length} {lang === 'ro' ? 'zile' : 'days'}</span>
+              </div>
+              <div className="mt-2 overflow-x-auto border border-stone/10" data-testid="list-cowork-dates">
+                <table className="w-full table-fixed text-left">
+                  <thead className="border-b border-stone/10 bg-background/35 font-mono text-[9px] uppercase tracking-[.1em] text-stone/45">
+                    <tr>
+                      <th className="w-[42%] px-3 py-3 font-normal">{copy.dateColumn}</th>
+                      <th className="w-[17%] px-2 py-3 text-center font-normal">{copy.desksColumn}</th>
+                      <th className="w-[30%] px-2 py-3 text-right font-normal">{copy.dayTotal}</th>
+                      <th className="w-[11%] px-2 py-3"><span className="sr-only">{copy.remove}</span></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone/10">
+                    {dates.map((date) => <tr key={date} data-testid={`row-cowork-date-${date}`}>
+                      <td className="px-3 py-3 text-xs text-stone/75">{dateLabel(date)}</td>
+                      <td className="px-2 py-3 text-center font-mono text-xs text-stone/65">{selected.length}</td>
+                      <td className="px-2 py-3 text-right font-serif text-sm text-bronze" data-testid={`text-cowork-date-total-${date}`}>{money(dailyTotalCents, rate?.currency ?? 'ron', lang)}</td>
+                      <td className="px-2 py-3 text-right"><button type="button" onClick={() => removeDate(date)} aria-label={`${copy.remove}: ${dateLabel(date)}`} className="text-stone/45 transition-colors hover:text-bronze" data-testid={`button-remove-date-${date}`}><X size={13} /></button></td>
+                    </tr>)}
+                    {!dates.length && <tr><td colSpan={4} className="px-3 py-4 text-xs text-stone/45">{copy.noDays}</td></tr>}
+                  </tbody>
+                </table>
               </div>
             </div>
 
@@ -138,8 +159,13 @@ export function CoworkForm() {
 
           <aside className="booking-panel h-fit border border-stone/15 p-5 md:p-7">
             <p className="eyebrow">{lang === 'ro' ? 'Sumar selecție' : 'Selection summary'}</p>
-            <p className="mt-4 font-serif text-3xl font-light text-bronze">{selected.length} × {dates.length}</p>
-            <p className="mt-1 text-xs text-stone/50">{lang === 'ro' ? 'birouri × zile' : 'desks × days'}</p>
+            <div className="mt-5 grid gap-3 border-y border-stone/10 py-4 text-xs">
+              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.desksColumn}</span><span>{selected.length}</span></div>
+              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.selectedDates}</span><span>{dates.length}</span></div>
+              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.rate}</span><span>{rate ? money(rate.dailyRateCents, rate.currency, lang) : '—'}</span></div>
+              <div className="flex items-baseline justify-between gap-3 border-t border-stone/10 pt-3"><span className="booking-label">{copy.orderTotal}</span><strong className="font-serif text-2xl font-light text-bronze" data-testid="text-cowork-total">{rate ? money(totalCents, rate.currency, lang) : '—'}</strong></div>
+              {selected.length > 0 && dates.length > 0 && <p className="text-right font-mono text-[9px] text-stone/35">{selected.length} × {dates.length} × {rate ? money(rate.dailyRateCents, rate.currency, lang) : '—'}</p>}
+            </div>
             <Link href={checkoutHref} aria-disabled={!dates.length || !selected.length || !allLoaded || hasLoadError || combinedDesks.some((desk) => selected.includes(desk.deskId) && desk.status !== 'available')} onClick={(event) => {
               if (!dates.length || !selected.length || !allLoaded || hasLoadError || combinedDesks.some((desk) => selected.includes(desk.deskId) && desk.status !== 'available')) event.preventDefault();
             }} className="group mt-6 inline-flex w-full items-center justify-between gap-3 bg-bronze px-4 py-4 text-sm font-semibold text-background transition-colors hover:bg-stone aria-disabled:cursor-not-allowed aria-disabled:opacity-40" data-testid="button-cowork-continue">
