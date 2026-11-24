@@ -85,6 +85,10 @@ export interface CoworkingCheckoutResponse {
   currency: CoworkingCheckoutResponseCurrency;
 }
 
+export interface CoworkingCheckoutCancelInput {
+  reservationId: string;
+}
+
 export type CoworkingCheckoutStatusResponseStatus = typeof CoworkingCheckoutStatusResponseStatus[keyof typeof CoworkingCheckoutStatusResponseStatus];
 
 

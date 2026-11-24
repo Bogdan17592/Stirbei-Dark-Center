@@ -1,31 +1,70 @@
-import type Stripe from "stripe";
-import { getUncachableStripeClient } from "./stripeClient";
+import { ReplitConnectors } from "@replit/connectors-sdk";
+
+type StripeProduct = { id: string; deleted?: boolean };
+type StripePrice = { id: string };
+type StripeCheckoutSession = {
+  id: string;
+  url: string | null;
+  status: string | null;
+  payment_status: string;
+  amount_total: number | null;
+  currency: string | null;
+  metadata: Record<string, string> | null;
+  client_reference_id: string | null;
+  customer: string | { id: string } | null;
+};
+
+const connectors = new ReplitConnectors();
+
+async function stripeRequest<T>(
+  path: string,
+  method: "GET" | "POST",
+  values?: Record<string, string>,
+): Promise<T> {
+  const form = new URLSearchParams(values);
+  const response = await connectors.proxy("stripe", path, {
+    method,
+    headers: values ? { "Content-Type": "application/x-www-form-urlencoded" } : undefined,
+    body: values ? form.toString() : undefined,
+  });
+  const text = await response.text();
+  let payload: unknown = {};
+  try {
+    payload = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("Stripe returned an unreadable response.");
+  }
+  if (!response.ok) {
+    const message = (payload as { error?: { message?: unknown } }).error?.message;
+    throw new Error(typeof message === "string" ? message : "Stripe rejected the request.");
+  }
+  return payload as T;
+}
 
 export async function createDailyDeskPrice(
   amountCents: number,
   existingProductId: string | null,
 ): Promise<{ productId: string; priceId: string }> {
-  const stripe = await getUncachableStripeClient();
   let productId = existingProductId;
 
   if (productId) {
-    const currentProduct = await stripe.products.retrieve(productId);
+    const currentProduct = await stripeRequest<StripeProduct>(`/v1/products/${encodeURIComponent(productId)}`, "GET");
     if (currentProduct.deleted) productId = null;
   }
   if (!productId) {
-    const product = await stripe.products.create({
+    const product = await stripeRequest<StripeProduct>("/v1/products", "POST", {
       name: "Știrbei Center — shared office",
       description: "Daily desk reservation in the Știrbei Center co-working space.",
-      metadata: { product_type: "coworking_daily_desk" },
+      "metadata[product_type]": "coworking_daily_desk",
     });
     productId = product.id;
   }
 
-  const price = await stripe.prices.create({
+  const price = await stripeRequest<StripePrice>("/v1/prices", "POST", {
     product: productId,
-    unit_amount: amountCents,
+    unit_amount: String(amountCents),
     currency: "ron",
-    metadata: { product_type: "coworking_daily_desk" },
+    "metadata[product_type]": "coworking_daily_desk",
   });
   return { productId, priceId: price.id };
 }
@@ -40,26 +79,33 @@ export async function createDailyDeskCheckout(input: {
   deskIds: number[];
   origin: string;
   expiresAt: Date;
-}): Promise<Stripe.Checkout.Session> {
-  const stripe = await getUncachableStripeClient();
-  return stripe.checkout.sessions.create({
+}): Promise<StripeCheckoutSession> {
+  return stripeRequest<StripeCheckoutSession>("/v1/checkout/sessions", "POST", {
     mode: "payment",
-    line_items: [{ price: input.priceId, quantity: input.quantity }],
+    "line_items[0][price]": input.priceId,
+    "line_items[0][quantity]": String(input.quantity),
     customer_email: input.customerEmail,
     client_reference_id: input.reservationId,
     success_url: `${input.origin}/coworking?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${input.origin}/coworking?checkout=cancel`,
-    expires_at: Math.floor(input.expiresAt.getTime() / 1000),
-    metadata: {
-      reservationId: input.reservationId,
-      bookingDate: input.bookingDate,
-      deskIds: input.deskIds.join(","),
-      amountCents: String(input.amountCents),
-    },
+    cancel_url: `${input.origin}/coworking?checkout=cancel&reservation_id=${encodeURIComponent(input.reservationId)}`,
+    expires_at: String(Math.floor(input.expiresAt.getTime() / 1000)),
+    "metadata[reservationId]": input.reservationId,
+    "metadata[bookingDate]": input.bookingDate,
+    "metadata[deskIds]": input.deskIds.join(","),
+    "metadata[amountCents]": String(input.amountCents),
   });
 }
 
-export async function retrieveCheckoutSession(sessionId: string): Promise<Stripe.Checkout.Session> {
-  const stripe = await getUncachableStripeClient();
-  return stripe.checkout.sessions.retrieve(sessionId);
+export async function retrieveCheckoutSession(sessionId: string): Promise<StripeCheckoutSession> {
+  return stripeRequest<StripeCheckoutSession>(
+    `/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
+    "GET",
+  );
+}
+
+export async function expireDailyDeskCheckout(sessionId: string): Promise<StripeCheckoutSession> {
+  return stripeRequest<StripeCheckoutSession>(
+    `/v1/checkout/sessions/${encodeURIComponent(sessionId)}/expire`,
+    "POST",
+  );
 }

@@ -5,6 +5,8 @@ import {
   CreateCoworkingAdminBlockResponse,
   CreateCoworkingAdminSessionBody,
   CreateCoworkingAdminSessionResponse,
+  CancelCoworkingCheckoutBody,
+  CancelCoworkingCheckoutResponse,
   CreateCoworkingCheckoutBody,
   CreateCoworkingCheckoutResponse,
   GetCoworkingAdminOverviewQueryParams,
@@ -33,6 +35,7 @@ import {
 import {
   createDailyDeskCheckout,
   createDailyDeskPrice,
+  expireDailyDeskCheckout,
   retrieveCheckoutSession,
 } from "../lib/coworking-stripe";
 
@@ -363,6 +366,84 @@ router.get("/coworking/checkout-status", async (req, res): Promise<void> => {
   } catch (error) {
     req.log.error({ err: error }, "Could not verify co-working payment");
     res.status(503).json(apiError("We could not verify the payment yet. Try again."));
+  }
+});
+
+router.post("/coworking/checkout-cancel", async (req, res): Promise<void> => {
+  const parsed = CancelCoworkingCheckoutBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json(apiError("The reservation could not be identified."));
+    return;
+  }
+
+  const [booking] = await db
+    .select()
+    .from(coworkingBookingsTable)
+    .where(eq(coworkingBookingsTable.id, parsed.data.reservationId));
+  if (!booking) {
+    res.status(404).json(apiError("The reservation could not be found."));
+    return;
+  }
+
+  let status = booking.status;
+  try {
+    if (status === "pending" && booking.stripeSessionId) {
+      const session = await retrieveCheckoutSession(booking.stripeSessionId);
+      if (session.payment_status === "paid") {
+        status = "paid";
+        await db.update(coworkingBookingsTable)
+          .set({
+            status,
+            stripeCustomerId: typeof session.customer === "string" ? session.customer : null,
+            updatedAt: new Date(),
+          })
+          .where(eq(coworkingBookingsTable.id, booking.id));
+      } else if (session.status === "open") {
+        await expireDailyDeskCheckout(session.id);
+        status = "expired";
+        await db.update(coworkingBookingsTable)
+          .set({ status, updatedAt: new Date() })
+          .where(and(
+            eq(coworkingBookingsTable.id, booking.id),
+            eq(coworkingBookingsTable.status, "pending"),
+          ));
+      } else if (session.status === "expired" || booking.holdExpiresAt.getTime() <= Date.now()) {
+        status = "expired";
+        await db.update(coworkingBookingsTable)
+          .set({ status, updatedAt: new Date() })
+          .where(and(
+            eq(coworkingBookingsTable.id, booking.id),
+            eq(coworkingBookingsTable.status, "pending"),
+          ));
+      }
+    } else if (status === "pending" && booking.holdExpiresAt.getTime() <= Date.now()) {
+      status = "expired";
+      await db.update(coworkingBookingsTable)
+        .set({ status, updatedAt: new Date() })
+        .where(and(
+          eq(coworkingBookingsTable.id, booking.id),
+          eq(coworkingBookingsTable.status, "pending"),
+        ));
+    }
+
+    const currentStatus = await db
+      .select({ status: coworkingBookingsTable.status })
+      .from(coworkingBookingsTable)
+      .where(eq(coworkingBookingsTable.id, booking.id));
+    status = currentStatus[0]?.status ?? status;
+
+    res.setHeader("Cache-Control", "no-store");
+    res.json(CancelCoworkingCheckoutResponse.parse({
+      reservationId: booking.id,
+      status,
+      date: booking.bookingDate,
+      deskIds: booking.deskIds,
+      amountCents: booking.amountCents,
+      currency: booking.currency,
+    }));
+  } catch (error) {
+    req.log.error({ err: error }, "Could not release the co-working checkout hold");
+    res.status(503).json(apiError("We could not release the desk yet. It will be checked again shortly."));
   }
 });
 

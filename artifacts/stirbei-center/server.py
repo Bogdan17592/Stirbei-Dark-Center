@@ -29,6 +29,7 @@ def health():
 @app.get("/contact")
 @app.get("/gallery")
 @app.get("/coworking")
+@app.get("/coworking/admin")
 def index():
     return send_from_directory(PUBLIC_DIR, "index.html")
 

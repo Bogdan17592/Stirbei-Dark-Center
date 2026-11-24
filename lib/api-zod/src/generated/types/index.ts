@@ -19,6 +19,7 @@ export * from './coworkingAdminSettingsCurrency';
 export * from './coworkingAdminSettingsInput';
 export * from './coworkingAvailabilityResponse';
 export * from './coworkingAvailabilityResponseCurrency';
+export * from './coworkingCheckoutCancelInput';
 export * from './coworkingCheckoutInput';
 export * from './coworkingCheckoutResponse';
 export * from './coworkingCheckoutResponseCurrency';

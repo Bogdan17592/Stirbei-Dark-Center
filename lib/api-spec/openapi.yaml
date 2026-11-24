@@ -119,6 +119,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /coworking/checkout-cancel:
+    post:
+      operationId: cancelCoworkingCheckout
+      tags: [coworking]
+      summary: Release a desk hold when a visitor leaves checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoworkingCheckoutCancelInput"
+      responses:
+        "200":
+          description: Current payment and reservation status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoworkingCheckoutStatusResponse"
+        "400":
+          description: Invalid reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Reservation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Stripe could not verify the checkout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /coworking/admin/session:
     post:
       operationId: createCoworkingAdminSession
@@ -372,6 +408,13 @@ components:
           type: string
           enum: [ron]
       required: [checkoutUrl, reservationId, amountCents, currency]
+    CoworkingCheckoutCancelInput:
+      type: object
+      properties:
+        reservationId:
+          type: string
+          format: uuid
+      required: [reservationId]
     CoworkingCheckoutStatusResponse:
       type: object
       properties:

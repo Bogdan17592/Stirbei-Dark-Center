@@ -109,6 +109,29 @@ export const GetCoworkingCheckoutStatusResponse = zod.object({
 
 
 /**
+ * @summary Release a desk hold when a visitor leaves checkout
+ */
+export const CancelCoworkingCheckoutBody = zod.object({
+  "reservationId": zod.string().uuid()
+})
+
+export const cancelCoworkingCheckoutResponseDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const cancelCoworkingCheckoutResponseDeskIdsItemMax = 12;
+
+
+
+
+export const CancelCoworkingCheckoutResponse = zod.object({
+  "reservationId": zod.string().uuid(),
+  "status": zod.enum(['pending', 'paid', 'expired', 'failed']),
+  "date": zod.string().regex(cancelCoworkingCheckoutResponseDateRegExp),
+  "deskIds": zod.array(zod.number().int().min(1).max(cancelCoworkingCheckoutResponseDeskIdsItemMax)),
+  "amountCents": zod.number().int().min(1),
+  "currency": zod.enum(['ron'])
+})
+
+
+/**
  * @summary Sign in to the shared-office management area
  */
 export const createCoworkingAdminSessionBodyPasswordMax = 256;

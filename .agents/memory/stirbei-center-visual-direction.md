@@ -27,8 +27,8 @@ The co-working spaces shown are on floors 3 and 4, not floors 5 and 6.
 
 **How to apply:** Use floors 3 and 4 in co-working copy and image labels; do not infer floor numbers from old image filenames.
 
-Co-working reservations are available every day at any time, need at least one hour, and allow up to 30 people at once. The booking flow should follow Regus’s date/time/party-size and immediate-confirmation pattern without copying its branding, copy, or assets.
+The shared-office booking flow has 12 individually selectable desks, charged by the day. Reservations require online payment; staff can configure the daily rate and block desks.
 
-**Why:** The user specified the availability rules and asked to use Regus as the booking-flow reference.
+**Why:** The user explicitly requested 12 reservable desks, a desk-selection card layout, and daily pricing with payments.
 
-**How to apply:** Show Bucharest-local times, enforce one-hour minimums and overlapping capacity server-side, and confirm only after the reservation is saved. Do not claim an email confirmation is sent.
+**How to apply:** Show exactly 12 desks and confirm a reservation only after Stripe reports successful payment. Do not invent a price; staff must set the daily rate. Do not claim an email confirmation is sent.

@@ -7,7 +7,7 @@ import { floorImages } from './data';
 const d = (ms: number) => ({ ['--d' as string]: `${ms}ms` });
 
 export function CoworkHero() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <section id="top" className="relative overflow-hidden pt-28 md:pt-36 pb-16 md:pb-24">
       <div aria-hidden className="pointer-events-none absolute -left-10 top-24 font-serif outline-type text-[34vw] leading-none select-none opacity-40">cw</div>
@@ -27,7 +27,7 @@ export function CoworkHero() {
               {t.cw.cta}<ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
             <Link href="/coworking/admin" className="link-line pb-1 font-mono text-[10px] uppercase tracking-[.14em] text-stone/55 transition-colors hover:text-bronze" data-testid="link-cowork-admin-hero">
-              {t.nav.contact === 'Contact' ? 'Staff access' : 'Acces echipă'}
+              {lang === 'en' ? 'Staff access' : 'Acces echipă'}
             </Link>
           </div>
         </div>

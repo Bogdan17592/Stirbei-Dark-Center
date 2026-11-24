@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +8,7 @@ import { Link } from 'wouter';
 import {
   getGetCoworkingAvailabilityQueryKey,
   getGetCoworkingCheckoutStatusQueryKey,
+  useCancelCoworkingCheckout,
   useCreateCoworkingCheckout,
   useGetCoworkingAvailability,
   useGetCoworkingCheckoutStatus,
@@ -39,6 +40,9 @@ export function CoworkForm() {
   const [selected, setSelected] = useState<number[]>([]);
   const [submitError, setSubmitError] = useState('');
   const sessionId = useMemo(() => new URLSearchParams(window.location.search).get('session_id') ?? '', []);
+  const cancelReservationId = useMemo(() => new URLSearchParams(window.location.search).get('reservation_id') ?? '', []);
+  const [cancelNotice, setCancelNotice] = useState<'checking' | 'cancelled' | 'paid' | 'pending' | 'error' | null>(null);
+  const cancelStarted = useRef(false);
   const checkoutStatus = useGetCoworkingCheckoutStatus({ sessionId: sessionId || 'none' }, {
     query: { enabled: Boolean(sessionId), queryKey: getGetCoworkingCheckoutStatusQueryKey({ sessionId: sessionId || 'none' }), refetchInterval: (query) => query.state.data?.status === 'pending' ? 3500 : false },
   });
@@ -47,6 +51,7 @@ export function CoworkForm() {
     query: { enabled: !sessionId, queryKey: getGetCoworkingAvailabilityQueryKey(availabilityParams) },
   });
   const createCheckout = useCreateCoworkingCheckout();
+  const cancelCheckout = useCancelCoworkingCheckout();
   const form = useForm<CustomerFields>({ resolver: zodResolver(customerSchema), defaultValues: { name: '', email: '' } });
   const availability = availabilityQuery.data;
   const copy = lang === 'ro' ? {
@@ -64,6 +69,9 @@ export function CoworkForm() {
     checkout: 'Rezultatul plății', checking: 'Verificăm plata cu Stripe…',
     paid: 'Plată confirmată', pending: 'Plata este în curs de verificare', expired: 'Sesiunea de plată a expirat',
     failedStatus: 'Plata nu a fost finalizată', statusUnknown: 'Rezervarea nu este confirmată încă.',
+    cancelChecking: 'Eliberăm biroul selectat…', cancelDone: 'Plata a fost anulată. Biroul este din nou disponibil.',
+    cancelPaid: 'Plata a fost confirmată; rezervarea rămâne activă.', cancelPending: 'Plata este încă în curs de procesare. Biroul rămâne rezervat temporar.',
+    cancelError: 'Nu am putut elibera biroul acum. Disponibilitatea se va actualiza la expirarea rezervării temporare.',
     reservation: 'Rezervare', desksLabel: 'Birouri', amount: 'Sumă', dateLabel: 'Data',
     newBooking: 'Alege altă dată', admin: 'Acces echipă',
   } : {
@@ -81,9 +89,25 @@ export function CoworkForm() {
     checkout: 'Payment result', checking: 'Checking payment with Stripe…',
     paid: 'Payment confirmed', pending: 'Payment is being verified', expired: 'Checkout session expired',
     failedStatus: 'Payment was not completed', statusUnknown: 'The reservation is not confirmed yet.',
+    cancelChecking: 'Releasing the selected desk…', cancelDone: 'Checkout was cancelled. The desk is available again.',
+    cancelPaid: 'Payment was confirmed, so the reservation remains active.', cancelPending: 'Payment is still processing. The desk remains temporarily reserved.',
+    cancelError: 'We could not release the desk yet. Availability will update when the temporary hold expires.',
     reservation: 'Reservation', desksLabel: 'Desks', amount: 'Amount', dateLabel: 'Date',
     newBooking: 'Choose another date', admin: 'Staff access',
   };
+  useEffect(() => {
+    if (!cancelReservationId || cancelStarted.current) return;
+    cancelStarted.current = true;
+    setCancelNotice('checking');
+    void cancelCheckout.mutateAsync({ data: { reservationId: cancelReservationId } })
+      .then((result) => {
+        setDate(result.date);
+        setSelected([]);
+        setCancelNotice(result.status === 'paid' ? 'paid' : result.status === 'pending' ? 'pending' : 'cancelled');
+        void queryClient.invalidateQueries({ queryKey: getGetCoworkingAvailabilityQueryKey({ date: result.date }) });
+      })
+      .catch(() => setCancelNotice('error'));
+  }, [cancelCheckout, cancelReservationId, queryClient]);
   const toggleDesk = (deskId: number) => setSelected((current) => current.includes(deskId) ? current.filter((id) => id !== deskId) : [...current, deskId].sort((a, b) => a - b));
   const canBook = Boolean(availability && availability.dailyRateCents > 0 && selected.length && selected.every((id) => availability.desks.some((desk) => desk.deskId === id && desk.status === 'available')));
 
@@ -119,6 +143,8 @@ export function CoworkForm() {
           </div>
           <Link href="/coworking/admin" className="link-line inline-flex items-center gap-2 pb-1 font-mono text-[10px] uppercase tracking-[.15em] text-stone/55 hover:text-bronze" data-testid="link-cowork-admin">{copy.admin}<ArrowRight size={13} /></Link>
         </div>
+
+        {cancelReservationId && <p className={`mb-6 border px-4 py-3 text-sm ${cancelNotice === 'error' ? 'border-destructive/30 text-destructive' : 'border-bronze/30 text-stone/75'}`} role={cancelNotice === 'error' ? 'alert' : 'status'} data-testid="status-cowork-cancel">{cancelNotice === 'paid' ? copy.cancelPaid : cancelNotice === 'pending' ? copy.cancelPending : cancelNotice === 'cancelled' ? copy.cancelDone : cancelNotice === 'error' ? copy.cancelError : copy.cancelChecking}</p>}
 
         {sessionId ? (
           <div className="booking-panel mx-auto max-w-3xl border border-stone/15 p-6 md:p-10">
