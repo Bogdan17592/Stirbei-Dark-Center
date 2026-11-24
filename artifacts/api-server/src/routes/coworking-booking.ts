@@ -98,7 +98,7 @@ async function expirePendingBookings(): Promise<void> {
     ));
 }
 
-async function ensureStripeRate(): Promise<Settings> {
+async function ensureStripeRate(): Promise<Settings & { stripePriceId: string }> {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(741982303)`);
     const [current] = await tx.select().from(coworkingSettingsTable)
@@ -169,8 +169,7 @@ async function activeBookingsForDates(dates: string[]) {
   return bookings.filter((booking) =>
     datesForBooking(booking).some((date) => dates.includes(date))
     && (booking.status === "paid"
-    || (booking.status === "pending" && booking.holdExpiresAt.getTime() > now.getTime()),
-    ),
+      || (booking.status === "pending" && booking.holdExpiresAt.getTime() > now.getTime())),
   );
 }
 

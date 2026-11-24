@@ -30,10 +30,10 @@ export function CoworkForm() {
   const rate = availabilityQueries.find((query) => query.data)?.data;
   const combinedDesks = Array.from({ length: 12 }, (_value, index) => {
     const deskId = index + 1;
-    const statuses = availabilityQueries.map((query) =>
+    const statuses = availabilityQueries.map((query): 'available' | 'reserved' | 'blocked' =>
       query.data?.desks.find((desk) => desk.deskId === deskId)?.status ?? 'available',
     );
-    const status = statuses.includes('reserved') ? 'reserved' : statuses.includes('blocked') ? 'blocked' : 'available';
+    const status: 'available' | 'reserved' | 'blocked' = statuses.includes('reserved') ? 'reserved' : statuses.includes('blocked') ? 'blocked' : 'available';
     return { deskId, status };
   });
   const copy = lang === 'ro' ? {

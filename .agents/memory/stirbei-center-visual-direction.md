@@ -27,8 +27,8 @@ The co-working spaces shown are on floors 3 and 4, not floors 5 and 6.
 
 **How to apply:** Use floors 3 and 4 in co-working copy and image labels; do not infer floor numbers from old image filenames.
 
-The shared-office booking flow has 12 individually selectable desks, charged by the day. Reservations require online payment; staff can configure the daily rate and block desks.
+The shared-office booking flow has 12 individually selectable desks, charged by the day; a single reservation can cover multiple selected days with the same desks. The current default demonstration rate is 80 RON per desk per day, and staff can change it and block desks.
 
-**Why:** The user explicitly requested 12 reservable desks, a desk-selection card layout, and daily pricing with payments.
+**Why:** The user explicitly requested 12 reservable desks, multi-day selection, daily pricing, and payments, then asked for a sample price to unblock checkout.
 
-**How to apply:** Show exactly 12 desks and confirm a reservation only after Stripe reports successful payment. Do not invent a price; staff must set the daily rate. Do not claim an email confirmation is sent.
+**How to apply:** Show exactly 12 desks and confirm a reservation only after Stripe reports successful payment. Calculate the total as desk count × selected days × current daily rate. Keep the daily rate editable by staff and do not claim an email confirmation is sent.

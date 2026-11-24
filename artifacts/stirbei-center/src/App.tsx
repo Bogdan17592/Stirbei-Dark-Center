@@ -44,7 +44,7 @@ const CoworkingPage = () => (
     <CoworkForm />
   </PageShell>
 );
-const CoworkingCheckoutPage = () => <PageShell page="coworking"><CoworkCheckout /></PageShell>;
+const CoworkingCheckoutPage = () => <PageShell page="checkout"><CoworkCheckout /></PageShell>;
 const CoworkingAdminPage = () => <PageShell page="coworking"><CoworkAdmin /></PageShell>;
 
 function NotFound() {

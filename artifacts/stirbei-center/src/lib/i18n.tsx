@@ -10,6 +10,7 @@ const dict = {
       gallery: { title: 'Galerie — Știrbei Center, București', desc: 'Fotografii cu fațada, foaierul original, sala de conferințe și detaliile arhitecturale ale Știrbei Center.' },
       contact: { title: 'Contact — Știrbei Center, Strada Știrbei Vodă 104–106', desc: 'Telefon, e-mail și indicații pentru Știrbei Center, Strada Știrbei Vodă 104–106, Sector 1, București.' },
       coworking: { title: 'Co-working — Știrbei Center, București', desc: 'Alege un birou individual la Știrbei Center, verifică disponibilitatea pentru ziua dorită și continuă la plata securizată online.' },
+      checkout: { title: 'Finalizare rezervare — Știrbei Center', desc: 'Verifică zilele, birourile și totalul rezervării co-working, apoi continuă la plata securizată.' },
     },
     pages: { home: 'Acasă', coworking: 'Co-working', venue: 'Sala de conferințe' },
     cw: {
@@ -94,6 +95,7 @@ const dict = {
       gallery: { title: 'Gallery — Știrbei Center, Bucharest', desc: 'Photos of the facade, the original foyer, the conference room and architectural details of Știrbei Center.' },
       contact: { title: 'Contact — Știrbei Center, 104–106 Știrbei Vodă Street', desc: 'Phone, email and directions for Știrbei Center, 104–106 Știrbei Vodă Street, Sector 1, Bucharest.' },
       coworking: { title: 'Co-working — Știrbei Center, Bucharest', desc: 'Choose an individual desk at Știrbei Center, check availability for your day and continue to secure online payment.' },
+      checkout: { title: 'Complete your booking — Știrbei Center', desc: 'Review your selected co-working days, desks, and total, then continue to secure payment.' },
     },
     pages: { home: 'Home', coworking: 'Co-working', venue: 'Conference room' },
     cw: {
