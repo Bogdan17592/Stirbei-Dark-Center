@@ -37,4 +37,4 @@ The co-working reservation picker should use a multi-select calendar for dates a
 
 **Why:** The user found the earlier table and individually selectable desk tiles confusing and explicitly asked for a simpler calendar-and-quantity flow.
 
-**How to apply:** Allow one or more future dates, set the quantity from 1 to the number of desks available across every selected day, and calculate the daily and full booking totals before checkout.
+**How to apply:** Allow one or more future dates, use a legible calendar with clearly highlighted selections, place desk quantity beside the booking summary, and show readable daily and full totals before checkout.

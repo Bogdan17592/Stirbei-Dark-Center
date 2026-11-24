@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
-import { enGB, ro } from 'date-fns/locale';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { getGetCoworkingAvailabilityQueryOptions } from '@workspace/api-client-react';
 import { useLang } from '@/lib/i18n';
-import { Calendar } from '@/components/ui/calendar';
 
 const localDate = () => {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -59,137 +57,187 @@ export function CoworkForm() {
   }, [allLoaded, deskCount, maxDeskCount]);
 
   const copy = lang === 'ro' ? {
-    label: 'Co-working · rezervare directă', heading: 'Alege zilele și numărul de birouri.',
-    intro: 'Selectează una sau mai multe zile din calendar, apoi alege câte birouri ai nevoie.',
-    calendar: 'Alege zilele', quantity: 'Număr de birouri', selectedDates: 'Zile selectate',
-    desks: 'Birouri', dailyTotal: 'Cost pe zi', orderTotal: 'Total rezervare',
-    rate: 'Tarif / birou / zi', next: 'Continuă', choose: 'Selectează cel puțin o zi și un număr de birouri disponibil.',
+    label: 'Co-working · rezervare directă', heading: 'Alege zilele de lucru.',
+    intro: 'Selectează una sau mai multe date. Alege apoi numărul de birouri, iar prețul se actualizează automat.',
+    calendar: 'Selectează datele', calendarHint: 'Apasă pe fiecare zi în care ai nevoie de un birou.',
+    quantity: 'Câte birouri?', selectedDates: 'zile selectate', oneSelectedDay: 'zi selectată',
+    dailyTotal: 'Cost pe zi', orderTotal: 'Total rezervare', summary: 'Rezumatul rezervării',
+    summaryHint: 'Totalul se actualizează automat.', rate: 'Tarif / birou / zi', next: 'Continuă la detalii',
+    choose: 'Alege un număr de birouri disponibil pentru toate zilele selectate.',
     loading: 'Verificăm disponibilitatea…', loadError: 'Disponibilitatea nu a putut fi încărcată.',
     noAvailability: 'Nu mai sunt suficiente birouri libere pentru toate zilele alese.',
-    availableCount: 'birouri disponibile în toate zilele', noDays: 'Alege cel puțin o zi din calendar.',
-    maxDates: 'Poți selecta cel mult 31 de zile pentru o rezervare.', moreDates: 'alte zile', admin: 'Acces echipă',
+    availableCountOne: 'birou disponibil pentru toate zilele', availableCountMany: 'birouri disponibile pentru toate zilele',
+    noDays: 'Nicio zi selectată încă.',
+    maxDates: 'Poți selecta cel mult 31 de zile pentru o rezervare.', moreDates: 'alte zile',
+    previousMonth: 'Luna precedentă', nextMonth: 'Luna următoare', admin: 'Acces echipă',
   } : {
-    label: 'Coworking · direct booking', heading: 'Choose dates and desk quantity.',
-    intro: 'Select one or more dates in the calendar, then choose how many desks you need.',
-    calendar: 'Choose dates', quantity: 'Number of desks', selectedDates: 'Selected days',
-    desks: 'Desks', dailyTotal: 'Cost per day', orderTotal: 'Booking total',
-    rate: 'Rate / desk / day', next: 'Continue', choose: 'Select at least one date and an available desk quantity.',
+    label: 'Coworking · direct booking', heading: 'Choose your working days.',
+    intro: 'Select one or more dates, then choose the number of desks you need. The price updates automatically.',
+    calendar: 'Select dates', calendarHint: 'Select each day you need a desk.',
+    quantity: 'How many desks?', selectedDates: 'days selected', oneSelectedDay: 'day selected',
+    dailyTotal: 'Cost per day', orderTotal: 'Booking total', summary: 'Booking summary',
+    summaryHint: 'Your total updates automatically.', rate: 'Rate / desk / day', next: 'Continue to details',
+    choose: 'Choose a desk quantity available for every selected date.',
     loading: 'Checking availability…', loadError: 'Availability could not be loaded.',
     noAvailability: 'There are not enough desks available for all selected dates.',
-    availableCount: 'desks available on every selected day', noDays: 'Choose at least one day in the calendar.',
-    maxDates: 'You can select up to 31 days per booking.', moreDates: 'more days', admin: 'Staff access',
+    availableCountOne: 'desk available for every selected date', availableCountMany: 'desks available for every selected date',
+    noDays: 'No dates selected yet.',
+    maxDates: 'You can select up to 31 days per booking.', moreDates: 'more days',
+    previousMonth: 'Previous month', nextMonth: 'Next month', admin: 'Staff access',
   };
   const dateLabel = (value: string) => new Intl.DateTimeFormat(lang === 'ro' ? 'ro-RO' : 'en-GB', {
     weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Bucharest',
   }).format(new Date(`${value}T12:00:00`));
+  const dateLongLabel = (value: string) => new Intl.DateTimeFormat(lang === 'ro' ? 'ro-RO' : 'en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest',
+  }).format(new Date(`${value}T12:00:00`));
+  const locale = lang === 'ro' ? 'ro-RO' : 'en-GB';
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(month);
+  const weekdayLabels = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(locale, { weekday: 'short' })
+    .format(new Date(2024, 0, index + 1, 12)).replace(/\.$/, ''));
+  const firstOfMonth = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+  const firstOfCurrentMonth = dateFromKey(`${today.slice(0, 7)}-01`);
+  const canGoPrevious = firstOfMonth > firstOfCurrentMonth;
+  const leadingDays = (firstOfMonth.getDay() + 6) % 7;
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+  const calendarDays = Array.from({ length: cellCount }, (_, index) => {
+    const dayNumber = index - leadingDays + 1;
+    return dayNumber > 0 && dayNumber <= daysInMonth
+      ? new Date(month.getFullYear(), month.getMonth(), dayNumber, 12)
+      : null;
+  });
+  const toggleDate = (value: string) => {
+    if (dates.includes(value)) {
+      setDateLimitReached(false);
+      setDates((current) => current.filter((date) => date !== value));
+      return;
+    }
+    if (dates.length >= 31) {
+      setDateLimitReached(true);
+      return;
+    }
+    setDateLimitReached(false);
+    setDates((current) => current.includes(value) ? current : [...current, value].sort());
+  };
   const checkoutHref = `/coworking/checkout?dates=${encodeURIComponent(dates.join(','))}&desks=${encodeURIComponent(selectedDeskIds.join(','))}`;
   const readyToContinue = dates.length > 0 && allLoaded && !hasLoadError && selectedDeskIds.length === deskCount;
 
   return (
-    <section id="booking" className="cowork-wrap relative overflow-hidden border-y border-stone/10 py-16 md:py-24">
-      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
+    <section id="booking" className="cowork-wrap relative overflow-hidden border-y border-stone/10 py-14 md:py-20">
+      <div className="mx-auto max-w-[1240px] px-5 md:px-10">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-2xl">
             <p className="eyebrow">{copy.label}</p>
-            <h2 className="mt-3 font-serif text-4xl font-light leading-tight tracking-tight sm:text-5xl">{copy.heading}</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone/60">{copy.intro}</p>
+            <h2 className="mt-2 font-serif text-3xl font-light leading-tight tracking-tight sm:text-4xl">{copy.heading}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone/65">{copy.intro}</p>
           </div>
-          <Link href="/coworking/admin" className="link-line inline-flex items-center gap-2 pb-1 font-mono text-[10px] uppercase tracking-[.15em] text-stone/55 hover:text-bronze" data-testid="link-cowork-admin">{copy.admin}<ArrowRight size={13} /></Link>
+          <Link href="/coworking/admin" className="link-line inline-flex items-center gap-2 pb-1 text-xs text-stone/55 transition-colors hover:text-bronze" data-testid="link-cowork-admin">{copy.admin}<ArrowRight size={13} /></Link>
         </div>
 
-        <div className="booking-panel grid gap-6 border border-stone/15 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div>
-            <div className="flex flex-col gap-4 border-b border-stone/10 pb-6 sm:flex-row sm:items-end sm:justify-between">
-              <label className="block w-full max-w-xs">
-                <span className="booking-label">{copy.quantity}</span>
-                <select
-                  value={deskCount}
-                  onChange={(event) => setDeskCount(Number(event.target.value))}
-                  disabled={dates.length > 0 && allLoaded && maxDeskCount === 0}
-                  className="booking-field booking-choice"
-                  data-testid="select-cowork-desk-count"
-                >
-                  {Array.from({ length: Math.max(1, maxDeskCount) }, (_, index) => index + 1).map((count) => {
-                    const unit = lang === 'ro' ? (count === 1 ? 'birou' : 'birouri') : (count === 1 ? 'desk' : 'desks');
-                    return <option key={count} value={count}>{count} {unit}</option>;
-                  })}
-                </select>
-              </label>
-              {rate && <p className="sm:text-right"><span className="booking-label">{copy.rate}</span><strong className="mt-1 block font-serif text-xl font-light text-bronze" data-testid="text-cowork-rate">{money(rate.dailyRateCents, rate.currency, lang)}</strong></p>}
+        <div className="booking-panel grid gap-5 border border-stone/15 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:p-8">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-medium text-foreground">{copy.calendar}</h3>
+                <p className="mt-1 text-xs text-stone/60">{copy.calendarHint}</p>
+              </div>
+              <span className="rounded-full border border-stone/15 px-3 py-1.5 text-xs text-stone/70" data-testid="text-cowork-selected-days">
+                {dates.length} {dates.length === 1 ? copy.oneSelectedDay : copy.selectedDates}
+              </span>
             </div>
 
-            <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="booking-label mb-0">{copy.calendar}</p>
-                <span className="font-mono text-[10px] text-stone/50" data-testid="text-cowork-selected-days">{dates.length} {copy.selectedDates.toLowerCase()}</span>
+            <div className="mt-5 max-w-[580px] rounded-sm border border-stone/10 bg-background/35 p-3 sm:p-5" data-testid="calendar-cowork-dates">
+              <div className="mb-4 flex items-center justify-between">
+                <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))} disabled={!canGoPrevious} aria-label={copy.previousMonth} className="grid size-9 place-items-center rounded-full text-stone/70 transition-colors hover:bg-stone/10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-25" data-testid="button-cowork-previous-month"><ChevronLeft size={18} /></button>
+                <h4 className="font-serif text-lg capitalize text-foreground" aria-live="polite" data-testid="text-cowork-month">{monthLabel}</h4>
+                <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))} aria-label={copy.nextMonth} className="grid size-9 place-items-center rounded-full text-stone/70 transition-colors hover:bg-stone/10 hover:text-foreground" data-testid="button-cowork-next-month"><ChevronRight size={18} /></button>
               </div>
-              <div className="booking-calendar max-w-[520px] border border-stone/10 p-2 sm:p-3">
-                <Calendar
-                  mode="multiple"
-                  selected={dates.map(dateFromKey)}
-                  onSelect={(selectedDays) => {
-                    const nextDates = (selectedDays ?? []).map(dateKey).sort();
-                    if (nextDates.length > 31) {
-                      setDateLimitReached(true);
-                      return;
-                    }
-                    setDateLimitReached(false);
-                    setDates(nextDates);
-                  }}
-                  month={month}
-                  onMonthChange={setMonth}
-                  disabled={(date) => dateKey(date) < today}
-                  locale={lang === 'ro' ? ro : enGB}
-                  showOutsideDays={false}
-                  className="w-full bg-transparent p-0"
-                  classNames={{
-                    months: 'flex w-full',
-                    month: 'relative flex w-full flex-col gap-4',
-                    month_caption: 'flex h-9 w-full items-center justify-center px-12 font-serif text-base text-stone/85',
-                    nav: 'absolute inset-x-0 top-0 flex w-full items-center justify-between',
-                    button_previous: 'grid size-9 place-items-center border border-stone/10 text-stone/65 transition-colors hover:border-bronze/50 hover:text-bronze',
-                    button_next: 'grid size-9 place-items-center border border-stone/10 text-stone/65 transition-colors hover:border-bronze/50 hover:text-bronze',
-                    month_grid: 'w-full border-collapse',
-                    weekdays: 'grid grid-cols-7',
-                    weekday: 'flex h-9 items-center justify-center font-mono text-[9px] uppercase tracking-wider text-stone/45',
-                    week: 'mt-1 grid grid-cols-7',
-                    day: 'relative grid aspect-square place-items-center p-1',
-                    day_button: 'grid h-full w-full place-items-center border border-transparent text-xs text-foreground/85 transition-colors hover:border-bronze/45 hover:bg-bronze/10 aria-selected:border-bronze aria-selected:bg-bronze aria-selected:text-background disabled:cursor-not-allowed disabled:opacity-35',
-                    today: 'text-bronze',
-                    outside: 'text-stone/20',
-                  }}
-                  data-testid="calendar-cowork-dates"
-                />
+              <div className="grid grid-cols-7 gap-1" aria-label={copy.calendar}>
+                {weekdayLabels.map((weekday) => <span key={weekday} className="grid h-9 place-items-center text-[11px] font-medium text-stone/65">{weekday}</span>)}
+                {calendarDays.map((day, index) => {
+                  if (!day) return <span key={`empty-${index}`} aria-hidden="true" className="aspect-square" />;
+                  const value = dateKey(day);
+                  const isPast = value < today;
+                  const isSelected = dates.includes(value);
+                  const isToday = value === today;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      disabled={isPast}
+                      aria-current={isToday ? 'date' : undefined}
+                      aria-label={dateLongLabel(value)}
+                      aria-pressed={isSelected}
+                      onClick={() => toggleDate(value)}
+                      className={`grid aspect-square min-h-10 place-items-center rounded-sm border text-sm tabular-nums transition-colors sm:min-h-12 ${
+                        isSelected
+                          ? 'border-bronze bg-bronze font-semibold text-background shadow-sm'
+                          : isPast
+                            ? 'cursor-not-allowed border-transparent text-stone/20'
+                            : isToday
+                              ? 'border-bronze/55 bg-bronze/[.08] font-medium text-bronze hover:bg-bronze/15'
+                              : 'border-transparent text-stone/85 hover:border-bronze/45 hover:bg-bronze/10 hover:text-foreground'
+                      }`}
+                      data-testid={`button-cowork-date-${value}`}
+                    >
+                      {day.getDate()}
+                    </button>
+                  );
+                })}
               </div>
-              {dateLimitReached && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-date-limit">{copy.maxDates}</p>}
-              {dates.length > 0 && !allLoaded && !hasLoadError && <p className="mt-3 text-xs text-stone/45" role="status" data-testid="status-cowork-availability-loading">{copy.loading}</p>}
-              {hasLoadError && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-availability-error">{copy.loadError}</p>}
-              {allLoaded && maxDeskCount === 0 && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-no-availability">{copy.noAvailability}</p>}
-              {allLoaded && maxDeskCount > 0 && <p className="mt-3 text-xs text-stone/45" data-testid="text-cowork-availability-count">{maxDeskCount} {copy.availableCount}</p>}
             </div>
+            {dates.length > 0
+              ? <div className="mt-4 flex flex-wrap gap-2" aria-label={copy.selectedDates} data-testid="list-cowork-selected-dates">
+                {dates.slice(0, 3).map((date) => <span key={date} className="rounded-full border border-bronze/30 bg-bronze/[.07] px-3 py-1.5 text-xs text-stone/80">{dateLabel(date)}</span>)}
+                {dates.length > 3 && <span className="px-2 py-1.5 text-xs text-stone/55">+ {dates.length - 3} {copy.moreDates}</span>}
+              </div>
+              : <p className="mt-4 text-xs text-stone/55">{copy.noDays}</p>}
+            {dateLimitReached && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-date-limit">{copy.maxDates}</p>}
+            {dates.length > 0 && !allLoaded && !hasLoadError && <p className="mt-3 text-xs text-stone/60" role="status" data-testid="status-cowork-availability-loading">{copy.loading}</p>}
+            {hasLoadError && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-availability-error">{copy.loadError}</p>}
+            {allLoaded && maxDeskCount === 0 && <p className="mt-3 text-xs text-destructive" role="alert" data-testid="status-cowork-no-availability">{copy.noAvailability}</p>}
           </div>
 
-          <aside className="booking-panel h-fit border border-stone/15 p-5 md:p-7">
-            <p className="eyebrow">{lang === 'ro' ? 'Sumar selecție' : 'Selection summary'}</p>
-            <div className="mt-5 grid gap-3 border-y border-stone/10 py-4 text-xs">
-              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.desks}</span><span data-testid="text-cowork-desk-count">{deskCount}</span></div>
-              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.selectedDates}</span><span>{dates.length}</span></div>
-              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.rate}</span><span>{rate ? money(rate.dailyRateCents, rate.currency, lang) : '—'}</span></div>
-              <div className="flex items-center justify-between gap-3 text-stone/55"><span>{copy.dailyTotal}</span><span data-testid="text-cowork-daily-total">{dates.length && rate ? money(dailyTotalCents, rate.currency, lang) : '—'}</span></div>
-              <div className="flex items-baseline justify-between gap-3 border-t border-stone/10 pt-3"><span className="booking-label">{copy.orderTotal}</span><strong className="font-serif text-2xl font-light text-bronze" data-testid="text-cowork-total">{dates.length && rate ? money(totalCents, rate.currency, lang) : '—'}</strong></div>
-              {dates.length > 0 && rate && <p className="text-right font-mono text-[9px] text-stone/35">{deskCount} × {dates.length} × {money(rate.dailyRateCents, rate.currency, lang)}</p>}
-              {dates.length > 0 && <ul className="grid gap-1 text-[10px] text-stone/45" data-testid="list-cowork-selected-dates">
-                {dates.slice(0, 4).map((date) => <li key={date}>{dateLabel(date)}</li>)}
-                {dates.length > 4 && <li>+ {dates.length - 4} {copy.moreDates}</li>}
-              </ul>}
+          <aside className="h-fit rounded-sm border border-stone/15 bg-background/45 p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-base font-medium text-foreground">{copy.summary}</h3>
+                <p className="mt-1 text-xs text-stone/60">{copy.summaryHint}</p>
+              </div>
+            </div>
+            <label className="mt-6 block">
+              <span className="mb-2 block text-sm font-medium text-stone/80">{copy.quantity}</span>
+              <select
+                value={deskCount}
+                onChange={(event) => setDeskCount(Number(event.target.value))}
+                disabled={dates.length > 0 && allLoaded && maxDeskCount === 0}
+                className="booking-field booking-choice"
+                data-testid="select-cowork-desk-count"
+              >
+                {Array.from({ length: Math.max(1, maxDeskCount) }, (_, index) => index + 1).map((count) => {
+                  const unit = lang === 'ro' ? (count === 1 ? 'birou' : 'birouri') : (count === 1 ? 'desk' : 'desks');
+                  return <option key={count} value={count}>{count} {unit}</option>;
+                })}
+              </select>
+            </label>
+            {allLoaded && maxDeskCount > 0 && <p className="mt-2 text-xs text-stone/55" data-testid="text-cowork-availability-count">{maxDeskCount} {maxDeskCount === 1 ? copy.availableCountOne : copy.availableCountMany}</p>}
+            {rate && <p className="mt-5 flex items-center justify-between gap-3 text-xs text-stone/60"><span>{copy.rate}</span><span className="text-stone/85" data-testid="text-cowork-rate">{money(rate.dailyRateCents, rate.currency, lang)}</span></p>}
+            <div className="mt-5 space-y-3 border-t border-stone/12 pt-4 text-sm">
+              <div className="flex items-center justify-between gap-3 text-stone/65"><span>{copy.selectedDates}</span><span data-testid="text-cowork-days-count">{dates.length}</span></div>
+              <div className="flex items-center justify-between gap-3 text-stone/65"><span>{copy.dailyTotal}</span><span data-testid="text-cowork-daily-total">{dates.length && rate ? money(dailyTotalCents, rate.currency, lang) : '—'}</span></div>
+            </div>
+            <div className="mt-4 flex items-end justify-between gap-3 border-t border-stone/15 pt-4">
+              <span className="text-sm font-medium text-stone/75">{copy.orderTotal}</span>
+              <strong className="font-serif text-3xl font-light text-bronze" data-testid="text-cowork-total">{dates.length && rate ? money(totalCents, rate.currency, lang) : '—'}</strong>
             </div>
             <Link href={checkoutHref} aria-disabled={!readyToContinue} onClick={(event) => {
               if (!readyToContinue) event.preventDefault();
-            }} className="group mt-6 inline-flex w-full items-center justify-between gap-3 bg-bronze px-4 py-4 text-sm font-semibold text-background transition-colors hover:bg-stone aria-disabled:cursor-not-allowed aria-disabled:opacity-40" data-testid="button-cowork-continue">
+            }} className="group mt-6 inline-flex w-full items-center justify-between gap-3 rounded-sm bg-bronze px-4 py-3.5 text-sm font-semibold text-background transition-colors hover:bg-stone aria-disabled:cursor-not-allowed aria-disabled:opacity-40" data-testid="button-cowork-continue">
               {copy.next}<ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </Link>
-            {!readyToContinue && !hasLoadError && !(allLoaded && maxDeskCount === 0) && <p className="mt-3 text-center text-[10px] text-stone/40">{!dates.length ? copy.noDays : allLoaded ? copy.choose : copy.loading}</p>}
-            {hasLoadError && <p className="mt-3 text-center text-[10px] text-destructive">{copy.loadError}</p>}
+            {!readyToContinue && !hasLoadError && !(allLoaded && maxDeskCount === 0) && <p className="mt-3 text-center text-xs text-stone/55">{!dates.length ? copy.noDays : allLoaded ? copy.choose : copy.loading}</p>}
+            {hasLoadError && <p className="mt-3 text-center text-xs text-destructive">{copy.loadError}</p>}
           </aside>
         </div>
       </div>
