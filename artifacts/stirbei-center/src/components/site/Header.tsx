@@ -50,8 +50,8 @@ export function Header() {
             {headerItems.map((item, i) => (
               <span key={item.key} className="flex items-center gap-5">
                 <NavLink item={item} testId={`link-nav-${item.key}`}
-                  className={`link-line pb-0.5 transition-colors hover:text-stone ${item.key === 'coworking' ? 'text-bronze hover:text-bronze' : ''}`}
-                  activeClassName="!text-stone [background-size:100%_1px]">{t.nav[item.key]}</NavLink>
+                  className="link-line pb-0.5 transition-colors hover:text-stone"
+                  activeClassName="!text-bronze [background-size:100%_1px]">{t.nav[item.key]}</NavLink>
               </span>
             ))}
           </nav>
