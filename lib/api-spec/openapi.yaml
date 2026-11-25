@@ -76,7 +76,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
         "409":
-          description: One or more selected desks are no longer available
+          description: The desks are unavailable or their prices changed
           content:
             application/json:
               schema:
@@ -221,7 +221,7 @@ paths:
     put:
       operationId: updateCoworkingAdminSettings
       tags: [coworking]
-      summary: Update the configurable daily desk rate
+      summary: Update the daily rate for all shared-office desks
       requestBody:
         required: true
         content:
@@ -230,7 +230,7 @@ paths:
               $ref: "#/components/schemas/CoworkingAdminSettingsInput"
       responses:
         "200":
-          description: Updated daily rate
+          description: Updated rates for each desk
           content:
             application/json:
               schema:
@@ -248,7 +248,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
         "503":
-          description: Stripe could not save the new daily price
+          description: Stripe could not save the daily desk prices
           content:
             application/json:
               schema:
@@ -345,10 +345,13 @@ components:
           type: integer
           minimum: 1
           maximum: 12
+        dailyRateCents:
+          type: integer
+          minimum: 1
         status:
           type: string
           enum: [available, reserved, blocked]
-      required: [deskId, status]
+      required: [deskId, dailyRateCents, status]
     CoworkingAvailabilityResponse:
       type: object
       properties:
@@ -388,6 +391,10 @@ components:
             type: integer
             minimum: 1
             maximum: 12
+        expectedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 1000000000000
         name:
           type: string
           minLength: 2
@@ -396,7 +403,7 @@ components:
           type: string
           format: email
           maxLength: 254
-      required: [dates, deskIds, name, email]
+      required: [dates, deskIds, expectedAmountCents, name, email]
     CoworkingCheckoutResponse:
       type: object
       properties:
@@ -473,6 +480,9 @@ components:
           type: integer
           minimum: 1
           maximum: 12
+        dailyRateCents:
+          type: integer
+          minimum: 1
         status:
           type: string
           enum: [available, reserved, blocked]
@@ -483,7 +493,7 @@ components:
           type: ["string", "null"]
         email:
           type: ["string", "null"]
-      required: [deskId, status, reservationId, name, email]
+      required: [deskId, dailyRateCents, status, reservationId, name, email]
     CoworkingAdminOverview:
       type: object
       properties:
@@ -506,21 +516,38 @@ components:
     CoworkingAdminSettingsInput:
       type: object
       properties:
+        rates:
+          type: array
+          minItems: 12
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/CoworkingDeskRateInput"
+      required: [rates]
+    CoworkingDeskRateInput:
+      type: object
+      properties:
+        deskId:
+          type: integer
+          minimum: 1
+          maximum: 12
         dailyRateCents:
           type: integer
           minimum: 1
           maximum: 100000000
-      required: [dailyRateCents]
+      required: [deskId, dailyRateCents]
     CoworkingAdminSettings:
       type: object
       properties:
-        dailyRateCents:
-          type: integer
-          minimum: 1
+        rates:
+          type: array
+          minItems: 12
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/CoworkingDeskRateInput"
         currency:
           type: string
           enum: [ron]
-      required: [dailyRateCents, currency]
+      required: [rates, currency]
     CoworkingAdminBlockInput:
       type: object
       properties:

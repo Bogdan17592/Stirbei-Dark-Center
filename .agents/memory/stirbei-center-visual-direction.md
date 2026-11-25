@@ -27,11 +27,11 @@ The co-working spaces shown are on floors 3 and 4, not floors 5 and 6.
 
 **How to apply:** Use floors 3 and 4 in co-working copy and image labels; do not infer floor numbers from old image filenames.
 
-The shared-office booking flow has 12 individually selectable desks, charged by the day; a single reservation can cover multiple selected days with the same desks. The current default demonstration rate is 80 RON per desk per day, and staff can change it and block desks.
+The shared-office booking flow has 12 desks, charged by the day; a reservation can cover multiple selected days. Staff sets a separate daily price for each desk and can block desks by date. Until staff changes them, varied demonstration prices are used. In the customer flow, automatically assign the lowest-priced desks available across every selected date and show the assigned desks and total before checkout.
 
-**Why:** The user explicitly requested 12 reservable desks, multi-day selection, daily pricing, and payments, then asked for a sample price to unblock checkout.
+**Why:** The user explicitly requested 12 reservable desks, multi-day selection, admin-managed prices and blocks, and asked to use arbitrary sample prices until the admin configures them.
 
-**How to apply:** Show exactly 12 desks and confirm a reservation only after Stripe reports successful payment. Calculate the total as desk count × selected days × current daily rate. Keep the daily rate editable by staff and do not claim an email confirmation is sent.
+**How to apply:** Preserve the quantity dropdown and multi-date calendar. Display which desks were auto-assigned and their daily prices; calculate and validate the total as the sum of those desk rates × selected days. Keep rate changes and blocks staff-only, and do not claim an email confirmation is sent.
 
 The co-working reservation picker should use a multi-select calendar for dates and a quantity dropdown for desks; show the daily rate and grand total in the summary instead of clickable desk tiles or a complex table.
 

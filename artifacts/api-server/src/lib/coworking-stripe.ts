@@ -70,9 +70,8 @@ export async function createDailyDeskPrice(
 }
 
 export async function createDailyDeskCheckout(input: {
-  priceId: string;
+  lineItems: { priceId: string; quantity: number }[];
   amountCents: number;
-  quantity: number;
   customerEmail: string;
   reservationId: string;
   bookingDates: string[];
@@ -80,10 +79,8 @@ export async function createDailyDeskCheckout(input: {
   origin: string;
   expiresAt: Date;
 }): Promise<StripeCheckoutSession> {
-  return stripeRequest<StripeCheckoutSession>("/v1/checkout/sessions", "POST", {
+  const values: Record<string, string> = {
     mode: "payment",
-    "line_items[0][price]": input.priceId,
-    "line_items[0][quantity]": String(input.quantity),
     customer_email: input.customerEmail,
     client_reference_id: input.reservationId,
     success_url: `${input.origin}/coworking/checkout?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -94,7 +91,12 @@ export async function createDailyDeskCheckout(input: {
     "metadata[bookingDates]": input.bookingDates.join(","),
     "metadata[deskIds]": input.deskIds.join(","),
     "metadata[amountCents]": String(input.amountCents),
+  };
+  input.lineItems.forEach((item, index) => {
+    values[`line_items[${index}][price]`] = item.priceId;
+    values[`line_items[${index}][quantity]`] = String(item.quantity);
   });
+  return stripeRequest<StripeCheckoutSession>("/v1/checkout/sessions", "POST", values);
 }
 
 export async function retrieveCheckoutSession(sessionId: string): Promise<StripeCheckoutSession> {

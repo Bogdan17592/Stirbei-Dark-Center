@@ -844,7 +844,7 @@ export const getUpdateCoworkingAdminSettingsUrl = () => {
 }
 
 /**
- * @summary Update the configurable daily desk rate
+ * @summary Update the daily rate for all shared-office desks
  */
 export const updateCoworkingAdminSettings = async (coworkingAdminSettingsInput: CoworkingAdminSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<CoworkingAdminSettings> => {
 
@@ -910,7 +910,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateCoworkingAdminSettingsMutationVariables = {data: BodyType<CoworkingAdminSettingsInput>}
 
     /**
- * @summary Update the configurable daily desk rate
+ * @summary Update the daily rate for all shared-office desks
  */
 export const useUpdateCoworkingAdminSettings = <TError = ErrorType<ApiError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCoworkingAdminSettings>>, TError,UpdateCoworkingAdminSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}

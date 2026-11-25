@@ -5,11 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CoworkingDeskRateInput } from './coworkingDeskRateInput';
 
 export interface CoworkingAdminSettingsInput {
   /**
-     * @minimum 1
-     * @maximum 100000000
+     * @minItems 12
+     * @maxItems 12
      */
-  dailyRateCents: number;
+  rates: CoworkingDeskRateInput[];
 }

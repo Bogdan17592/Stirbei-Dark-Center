@@ -58,7 +58,10 @@ export function CoworkCheckout() {
   const cancelCheckout = useCancelCoworkingCheckout();
   const availability = availabilityQueries.map((query) => query.data);
   const rate = availability.find(Boolean);
-  const totalCents = rate ? rate.dailyRateCents * selection.desks.length * selection.dates.length : 0;
+  const dailyTotalCents = rate
+    ? selection.desks.reduce((sum, deskId) => sum + (rate.desks.find((desk) => desk.deskId === deskId)?.dailyRateCents ?? 0), 0)
+    : 0;
+  const totalCents = dailyTotalCents * selection.dates.length;
   const allLoaded = availabilityQueries.length > 0 && availabilityQueries.every((query) => query.data);
   const hasAvailabilityError = availabilityQueries.some((query) => query.isError);
   const hasUnavailableSelection = selection.dates.some((date, index) => selection.desks.some((deskId) =>
@@ -68,12 +71,13 @@ export function CoworkCheckout() {
     eyebrow: 'Rezervare co-working · finalizare', title: 'Detaliile comenzii',
     intro: 'Completează datele de contact și verifică totalul înainte de plata securizată.',
     name: 'Nume complet', email: 'Adresă de e-mail', namePlaceholder: 'Numele tău', emailPlaceholder: 'nume@companie.ro',
-    days: 'Zile selectate', desks: 'Birouri', rate: 'Tarif per birou / zi', total: 'Total de plată',
+    days: 'Zile selectate', desks: 'Birouri', rate: 'Cost birouri / zi', total: 'Total de plată',
     pay: 'Continuă către plata securizată', working: 'Pregătim plata…', back: 'Înapoi la selectarea zilelor',
     badSelection: 'Selecția nu este validă. Întoarce-te și alege din nou zilele și birourile.',
     unavailable: 'Unele birouri nu mai sunt disponibile pentru toate zilele selectate. Întoarce-te la tabel pentru o nouă selecție.',
     availabilityError: 'Nu am putut verifica disponibilitatea. Reîncarcă pagina sau încearcă din nou.',
     failed: 'Nu am putut porni plata. Verifică datele și încearcă din nou.',
+    priceChanged: 'Prețurile s-au schimbat. Am actualizat totalul; verifică-l și încearcă din nou.',
     checkout: 'Rezultatul plății', checking: 'Verificăm plata cu Stripe…', paid: 'Plată confirmată',
     pending: 'Plata este în curs de verificare', expired: 'Sesiunea de plată a expirat',
     failedStatus: 'Plata nu a fost finalizată', unknown: 'Rezervarea nu este confirmată încă.',
@@ -87,12 +91,13 @@ export function CoworkCheckout() {
     eyebrow: 'Coworking booking · checkout', title: 'Order details',
     intro: 'Add your contact details and review the total before secure payment.',
     name: 'Full name', email: 'Email address', namePlaceholder: 'Your name', emailPlaceholder: 'name@company.com',
-    days: 'Selected days', desks: 'Desks', rate: 'Rate per desk / day', total: 'Total due',
+    days: 'Selected days', desks: 'Desks', rate: 'Desk total / day', total: 'Total due',
     pay: 'Continue to secure payment', working: 'Preparing checkout…', back: 'Back to day selection',
     badSelection: 'This selection is invalid. Go back and choose your days and desks again.',
     unavailable: 'Some desks are no longer available for every selected day. Return to the table and choose again.',
     availabilityError: 'We could not check availability. Reload the page or try again.',
     failed: 'We could not start payment. Check your details and try again.',
+    priceChanged: 'Desk prices changed. The total has been updated; review it and try again.',
     checkout: 'Payment result', checking: 'Checking payment with Stripe…', paid: 'Payment confirmed',
     pending: 'Payment is being verified', expired: 'Checkout session expired',
     failedStatus: 'Payment was not completed', unknown: 'The reservation is not confirmed yet.',
@@ -127,11 +132,20 @@ export function CoworkCheckout() {
     setSubmitError('');
     try {
       const result = await createCheckout.mutateAsync({
-        data: { dates: selection.dates, deskIds: selection.desks, name: values.name.trim(), email: values.email.trim() },
+        data: {
+          dates: selection.dates,
+          deskIds: selection.desks,
+          expectedAmountCents: totalCents,
+          name: values.name.trim(),
+          email: values.email.trim(),
+        },
       });
       window.location.assign(result.checkoutUrl);
-    } catch {
-      setSubmitError(copy.failed);
+    } catch (error) {
+      const status = typeof error === 'object' && error !== null && 'status' in error
+        ? (error as { status?: unknown }).status
+        : undefined;
+      setSubmitError(status === 409 ? copy.priceChanged : copy.failed);
       for (const date of selection.dates) void queryClient.invalidateQueries({ queryKey: getGetCoworkingAvailabilityQueryKey({ date }) });
     }
   });
@@ -204,10 +218,18 @@ export function CoworkCheckout() {
                     </div>
                     <div className="border-b border-stone/10 py-5">
                       <p className="booking-label">{copy.desks} · {selection.desks.length}</p>
-                      <p className="mt-2 font-mono text-xs text-stone/70">{selection.desks.map((id) => String(id).padStart(2, '0')).join(' · ')}</p>
+                      <ul className="mt-2 grid gap-1.5">
+                        {selection.desks.map((id) => {
+                          const desk = rate?.desks.find((item) => item.deskId === id);
+                          return <li key={id} className="flex justify-between gap-3 font-mono text-[10px] text-stone/65">
+                            <span>{String(id).padStart(2, '0')}</span>
+                            <span>{desk && rate ? money(desk.dailyRateCents, rate.currency, lang) : '—'}</span>
+                          </li>;
+                        })}
+                      </ul>
                     </div>
                     <div className="py-5">
-                      <div className="flex justify-between gap-3 text-xs text-stone/55"><span>{copy.rate}</span><span>{rate ? money(rate.dailyRateCents, rate.currency, lang) : '—'}</span></div>
+                      <div className="flex justify-between gap-3 text-xs text-stone/55"><span>{copy.rate}</span><span>{rate ? money(dailyTotalCents, rate.currency, lang) : '—'}</span></div>
                       <p className="mt-2 text-right font-mono text-[10px] text-stone/40">{selection.desks.length} × {selection.dates.length} {lang === 'ro' ? 'zile' : 'days'}</p>
                       <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-stone/10 pt-4"><span className="booking-label">{copy.total}</span><strong className="font-serif text-2xl font-light text-bronze" data-testid="text-checkout-total">{rate ? money(totalCents, rate.currency, lang) : '—'}</strong></div>
                     </div>

@@ -6,9 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CoworkingAdminSettingsCurrency } from './coworkingAdminSettingsCurrency';
+import type { CoworkingDeskRateInput } from './coworkingDeskRateInput';
 
 export interface CoworkingAdminSettings {
-  /** @minimum 1 */
-  dailyRateCents: number;
+  /**
+     * @minItems 12
+     * @maxItems 12
+     */
+  rates: CoworkingDeskRateInput[];
   currency: CoworkingAdminSettingsCurrency;
 }

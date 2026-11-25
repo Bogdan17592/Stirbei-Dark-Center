@@ -23,6 +23,7 @@ import {
 import {
   coworkingBookingsTable,
   coworkingDeskBlocksTable,
+  coworkingDeskRatesTable,
   coworkingSettingsTable,
   db,
 } from "@workspace/db";
@@ -43,14 +44,8 @@ const router: IRouter = Router();
 const DESK_IDS = Array.from({ length: 12 }, (_value, index) => index + 1);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const HOLD_LENGTH_MS = 35 * 60 * 1000;
-const DEFAULT_DAILY_RATE_CENTS = 8000;
-
-type Settings = {
-  dailyRateCents: number;
-  currency: string;
-  stripeProductId: string | null;
-  stripePriceId: string | null;
-};
+const DEFAULT_DAILY_RATES_CENTS = [7500, 8000, 8500, 9000, 7000, 9500, 8000, 10500, 9000, 7500, 8500, 10000];
+type CoworkingTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function apiError(error: string) {
   return { error } satisfies ApiErrorPayload;
@@ -73,19 +68,76 @@ function bucharestToday(): string {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-async function loadSettings(): Promise<Settings> {
-  const [settings] = await db
-    .select()
-    .from(coworkingSettingsTable)
+function withDefaultDeskRates(rows: { deskId: number; dailyRateCents: number }[]) {
+  const storedRates = new Map(rows.map((row) => [row.deskId, row.dailyRateCents]));
+  return DESK_IDS.map((deskId) => ({
+    deskId,
+    dailyRateCents: storedRates.get(deskId) ?? DEFAULT_DAILY_RATES_CENTS[deskId - 1],
+  }));
+}
+
+async function ensureStripeDeskPrices(
+  tx: CoworkingTransaction,
+  rates: { deskId: number; dailyRateCents: number }[],
+) {
+  const [settings] = await tx.select().from(coworkingSettingsTable)
     .where(eq(coworkingSettingsTable.id, 1));
-  return settings
-    ? { ...settings, dailyRateCents: settings.dailyRateCents || DEFAULT_DAILY_RATE_CENTS }
-    : {
-        dailyRateCents: DEFAULT_DAILY_RATE_CENTS,
+  const storedRates = await tx.select().from(coworkingDeskRatesTable);
+  const storedByDesk = new Map(storedRates.map((row) => [row.deskId, row]));
+  const resolved = new Map<number, { dailyRateCents: number; stripePriceId: string }>();
+  let stripeProductId = settings?.stripeProductId ?? null;
+
+  for (const rate of rates) {
+    const existing = storedByDesk.get(rate.deskId);
+    let stripePriceId = existing?.dailyRateCents === rate.dailyRateCents
+      ? existing.stripePriceId
+      : null;
+    if (!stripePriceId) {
+      const stripePrice = await createDailyDeskPrice(rate.dailyRateCents, stripeProductId);
+      stripeProductId = stripePrice.productId;
+      stripePriceId = stripePrice.priceId;
+      await tx.insert(coworkingDeskRatesTable)
+        .values({ ...rate, stripePriceId, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: coworkingDeskRatesTable.deskId,
+          set: { dailyRateCents: rate.dailyRateCents, stripePriceId, updatedAt: new Date() },
+        });
+    }
+    resolved.set(rate.deskId, { dailyRateCents: rate.dailyRateCents, stripePriceId });
+  }
+
+  if (stripeProductId && stripeProductId !== settings?.stripeProductId) {
+    await tx.insert(coworkingSettingsTable)
+      .values({
+        id: 1,
+        dailyRateCents: Math.min(...rates.map((rate) => rate.dailyRateCents)),
         currency: "ron",
-        stripeProductId: null,
-        stripePriceId: null,
-      };
+        stripeProductId,
+        stripePriceId: settings?.stripePriceId ?? null,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: coworkingSettingsTable.id,
+        set: {
+          dailyRateCents: Math.min(...rates.map((rate) => rate.dailyRateCents)),
+          stripeProductId,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  return rates.map((rate) => ({
+    ...rate,
+    stripePriceId: resolved.get(rate.deskId)!.stripePriceId,
+  }));
+}
+
+async function loadDeskRates() {
+  const rows = await db.select({
+    deskId: coworkingDeskRatesTable.deskId,
+    dailyRateCents: coworkingDeskRatesTable.dailyRateCents,
+  }).from(coworkingDeskRatesTable);
+  return withDefaultDeskRates(rows);
 }
 
 async function expirePendingBookings(): Promise<void> {
@@ -96,48 +148,6 @@ async function expirePendingBookings(): Promise<void> {
       eq(coworkingBookingsTable.status, "pending"),
       lt(coworkingBookingsTable.holdExpiresAt, new Date()),
     ));
-}
-
-async function ensureStripeRate(): Promise<Settings & { stripePriceId: string }> {
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(741982303)`);
-    const [current] = await tx.select().from(coworkingSettingsTable)
-      .where(eq(coworkingSettingsTable.id, 1));
-    if (current?.stripePriceId && current.dailyRateCents > 0) {
-      return {
-        dailyRateCents: current.dailyRateCents,
-        currency: current.currency,
-        stripeProductId: current.stripeProductId,
-        stripePriceId: current.stripePriceId,
-      };
-    }
-
-    const dailyRateCents = current?.dailyRateCents || DEFAULT_DAILY_RATE_CENTS;
-    const { productId, priceId } = await createDailyDeskPrice(
-      dailyRateCents,
-      current?.stripeProductId ?? null,
-    );
-    await tx.insert(coworkingSettingsTable)
-      .values({
-        id: 1,
-        dailyRateCents,
-        currency: "ron",
-        stripeProductId: productId,
-        stripePriceId: priceId,
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: coworkingSettingsTable.id,
-        set: {
-          dailyRateCents,
-          currency: "ron",
-          stripeProductId: productId,
-          stripePriceId: priceId,
-          updatedAt: new Date(),
-        },
-      });
-    return { dailyRateCents, currency: "ron", stripeProductId: productId, stripePriceId: priceId };
-  });
 }
 
 function dateSelectionFilter(dates: string[]) {
@@ -214,16 +224,20 @@ router.get("/coworking/availability", async (req, res): Promise<void> => {
     return;
   }
 
-  const [settings, statuses] = await Promise.all([
-    loadSettings(),
+  const [rates, statuses] = await Promise.all([
+    loadDeskRates(),
     statusesForDate(parsed.data.date),
   ]);
   res.setHeader("Cache-Control", "no-store");
   res.json(GetCoworkingAvailabilityResponse.parse({
     date: parsed.data.date,
-    dailyRateCents: settings.dailyRateCents,
+    dailyRateCents: Math.min(...rates.map((rate) => rate.dailyRateCents)),
     currency: "ron",
-    desks: statuses.map(({ deskId, status }) => ({ deskId, status })),
+    desks: statuses.map(({ deskId, status }) => ({
+      deskId,
+      status,
+      dailyRateCents: rates[deskId - 1].dailyRateCents,
+    })),
   }));
 });
 
@@ -254,19 +268,25 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
     return;
   }
 
-  const settings = await ensureStripeRate();
-
-  const amountCents = settings.dailyRateCents * input.deskIds.length * input.dates.length;
-  if (!Number.isSafeInteger(amountCents) || amountCents < 1) {
-    res.status(400).json(apiError("The selected booking total is invalid."));
-    return;
-  }
-
   const holdExpiresAt = new Date(Date.now() + HOLD_LENGTH_MS);
   let booking: typeof coworkingBookingsTable.$inferSelect | null = null;
+  let amountCents = 0;
   try {
     const reservationResult = await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(741982302)`);
+      const rateRows = await tx.select({
+        deskId: coworkingDeskRatesTable.deskId,
+        dailyRateCents: coworkingDeskRatesTable.dailyRateCents,
+      }).from(coworkingDeskRatesTable);
+      const rates = await ensureStripeDeskPrices(tx, withDefaultDeskRates(rateRows));
+      const rateByDesk = new Map(rates.map((rate) => [rate.deskId, rate.dailyRateCents]));
+      const priceByDesk = new Map(rates.map((rate) => [rate.deskId, rate.stripePriceId]));
+      const bookingAmountCents = input.deskIds.reduce(
+        (sum, deskId) => sum + (rateByDesk.get(deskId) ?? 0) * input.dates.length,
+        0,
+      );
+      if (!Number.isSafeInteger(bookingAmountCents) || bookingAmountCents < 1) return null;
+      if (bookingAmountCents !== input.expectedAmountCents) return { priceChanged: true as const };
       const existingBookings = await tx
         .select({
           deskIds: coworkingBookingsTable.deskIds,
@@ -307,19 +327,31 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
           name: input.name,
           email: input.email,
           status: "pending",
-          amountCents,
+          amountCents: bookingAmountCents,
           currency: "ron",
           holdExpiresAt,
         })
         .returning();
-      return created;
+      return {
+        booking: created,
+        amountCents: bookingAmountCents,
+        lineItems: input.deskIds.map((deskId) => ({
+          priceId: priceByDesk.get(deskId)!,
+          quantity: input.dates.length,
+        })),
+      };
     });
 
+    if (reservationResult && "priceChanged" in reservationResult) {
+      res.status(409).json(apiError("Desk prices changed. Review the updated total and try again."));
+      return;
+    }
     if (!reservationResult) {
       res.status(409).json(apiError("One or more selected desks are no longer available."));
       return;
     }
-    booking = reservationResult;
+    booking = reservationResult.booking;
+    amountCents = reservationResult.amountCents;
     const origin = requestOrigin(req);
     if (!origin) {
       await db.update(coworkingBookingsTable)
@@ -330,9 +362,8 @@ router.post("/coworking/checkout", async (req, res): Promise<void> => {
     }
 
     const session = await createDailyDeskCheckout({
-      priceId: settings.stripePriceId,
+      lineItems: reservationResult.lineItems,
       amountCents,
-      quantity: input.deskIds.length * input.dates.length,
       customerEmail: input.email,
       reservationId: booking.id,
       bookingDates: input.dates,
@@ -545,17 +576,18 @@ router.get("/coworking/admin/overview", async (req, res): Promise<void> => {
     return;
   }
 
-  const [settings, statuses] = await Promise.all([
-    loadSettings(),
+  const [rates, statuses] = await Promise.all([
+    loadDeskRates(),
     statusesForDate(parsed.data.date),
   ]);
   res.setHeader("Cache-Control", "no-store");
   res.json(GetCoworkingAdminOverviewResponse.parse({
     date: parsed.data.date,
-    dailyRateCents: settings.dailyRateCents,
+    dailyRateCents: Math.min(...rates.map((rate) => rate.dailyRateCents)),
     currency: "ron",
     desks: statuses.map(({ deskId, status, booking }) => ({
       deskId,
+      dailyRateCents: rates[deskId - 1].dailyRateCents,
       status,
       reservationId: booking?.id ?? null,
       name: booking?.name ?? null,
@@ -567,44 +599,23 @@ router.get("/coworking/admin/overview", async (req, res): Promise<void> => {
 router.put("/coworking/admin/settings", async (req, res): Promise<void> => {
   if (!adminRequired(req, res)) return;
   const parsed = UpdateCoworkingAdminSettingsBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json(apiError("Enter a valid daily rate in bani."));
+  if (!parsed.success || new Set(parsed.data.rates.map((rate) => rate.deskId)).size !== DESK_IDS.length
+    || parsed.data.rates.some((rate) => !DESK_IDS.includes(rate.deskId))) {
+    res.status(400).json(apiError("Enter one valid daily rate for each desk."));
     return;
   }
 
   try {
-    const current = await loadSettings();
-    const { productId, priceId } = await createDailyDeskPrice(
-      parsed.data.dailyRateCents,
-      current.stripeProductId,
-    );
-    await db.insert(coworkingSettingsTable)
-      .values({
-        id: 1,
-        dailyRateCents: parsed.data.dailyRateCents,
-        currency: "ron",
-        stripeProductId: productId,
-        stripePriceId: priceId,
-        updatedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: coworkingSettingsTable.id,
-        set: {
-          dailyRateCents: parsed.data.dailyRateCents,
-          currency: "ron",
-          stripeProductId: productId,
-          stripePriceId: priceId,
-          updatedAt: new Date(),
-        },
-      });
+    const savedRates = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(741982302)`);
+      const rates = await ensureStripeDeskPrices(tx, parsed.data.rates);
+      return rates.map(({ deskId, dailyRateCents }) => ({ deskId, dailyRateCents }));
+    });
 
-    res.json(UpdateCoworkingAdminSettingsResponse.parse({
-      dailyRateCents: parsed.data.dailyRateCents,
-      currency: "ron",
-    }));
+    res.json(UpdateCoworkingAdminSettingsResponse.parse({ rates: savedRates, currency: "ron" }));
   } catch (error) {
-    req.log.error({ err: error }, "Could not update the co-working daily rate");
-    res.status(503).json(apiError("The daily rate could not be saved in Stripe. Try again."));
+    req.log.error({ err: error }, "Could not update co-working desk rates");
+    res.status(503).json(apiError("Desk rates could not be saved in Stripe. Try again."));
   }
 });
 
@@ -645,8 +656,10 @@ router.post("/coworking/admin/blocks", async (req, res): Promise<void> => {
       res.status(409).json(apiError("That desk is already reserved or blocked for this day."));
       return;
     }
+    const rates = await loadDeskRates();
     res.status(201).json(CreateCoworkingAdminBlockResponse.parse({
       deskId: parsed.data.deskId,
+      dailyRateCents: rates[parsed.data.deskId - 1].dailyRateCents,
       status: "blocked",
       reservationId: null,
       name: null,

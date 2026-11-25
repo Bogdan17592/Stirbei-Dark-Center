@@ -27,6 +27,7 @@ export * from './coworkingCheckoutStatusResponse';
 export * from './coworkingCheckoutStatusResponseCurrency';
 export * from './coworkingCheckoutStatusResponseStatus';
 export * from './coworkingDesk';
+export * from './coworkingDeskRateInput';
 export * from './coworkingDeskStatus';
 export * from './getCoworkingAdminOverviewParams';
 export * from './getCoworkingAvailabilityParams';

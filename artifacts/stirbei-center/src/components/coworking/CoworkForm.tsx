@@ -78,11 +78,14 @@ export function CoworkForm() {
     ? availabilityQueries[0].data!.desks
       .filter((desk) => desk.status === 'available'
         && availabilityQueries.every((query) => query.data?.desks.some((candidate) => candidate.deskId === desk.deskId && candidate.status === 'available')))
+      .sort((left, right) => left.dailyRateCents - right.dailyRateCents || left.deskId - right.deskId)
       .map((desk) => desk.deskId)
     : [];
   const maxDeskCount = dates.length === 0 ? 12 : allLoaded ? commonAvailableDeskIds.length : 12;
   const selectedDeskIds = commonAvailableDeskIds.slice(0, deskCount);
-  const dailyTotalCents = rate ? deskCount * rate.dailyRateCents : 0;
+  const dailyTotalCents = rate
+    ? selectedDeskIds.reduce((sum, deskId) => sum + (rate.desks.find((desk) => desk.deskId === deskId)?.dailyRateCents ?? 0), 0)
+    : 0;
   const totalCents = dailyTotalCents * dates.length;
 
   useEffect(() => {
@@ -95,7 +98,7 @@ export function CoworkForm() {
     calendar: 'Selectează datele', calendarHint: 'Apasă pe fiecare zi în care ai nevoie de un birou.',
     quantity: 'Câte birouri?', selectedDates: 'zile selectate', oneSelectedDay: 'zi selectată',
     dailyTotal: 'Cost pe zi', orderTotal: 'Total rezervare', summary: 'Rezumatul rezervării',
-    summaryHint: 'Totalul se actualizează automat.', rate: 'Tarif / birou / zi', next: 'Continuă la detalii',
+    summaryHint: 'Totalul se actualizează automat.', rate: 'Tarif / birou / zi', deskLabel: 'Birou', assignedDesks: 'Birouri alocate automat · cele mai accesibile', next: 'Continuă la detalii',
     choose: 'Alege un număr de birouri disponibil pentru toate zilele selectate.',
     loading: 'Verificăm disponibilitatea…', loadError: 'Disponibilitatea nu a putut fi încărcată.',
     noAvailability: 'Nu mai sunt suficiente birouri libere pentru toate zilele alese.',
@@ -112,7 +115,7 @@ export function CoworkForm() {
     calendar: 'Select dates', calendarHint: 'Select each day you need a desk.',
     quantity: 'How many desks?', selectedDates: 'days selected', oneSelectedDay: 'day selected',
     dailyTotal: 'Cost per day', orderTotal: 'Booking total', summary: 'Booking summary',
-    summaryHint: 'Your total updates automatically.', rate: 'Rate / desk / day', next: 'Continue to details',
+    summaryHint: 'Your total updates automatically.', rate: 'Rate / desk / day', deskLabel: 'Desk', assignedDesks: 'Automatically assigned · lowest-priced available desks', next: 'Continue to details',
     choose: 'Choose a desk quantity available for every selected date.',
     loading: 'Checking availability…', loadError: 'Availability could not be loaded.',
     noAvailability: 'There are not enough desks available for all selected dates.',
@@ -279,7 +282,18 @@ export function CoworkForm() {
               </select>
             </label>
             {allLoaded && maxDeskCount > 0 && <p className="mt-2 text-xs text-stone/55" data-testid="text-cowork-availability-count">{maxDeskCount} {maxDeskCount === 1 ? copy.availableCountOne : copy.availableCountMany}</p>}
-            {rate && <p className="mt-5 flex items-center justify-between gap-3 text-xs text-stone/60"><span>{copy.rate}</span><span className="text-stone/85" data-testid="text-cowork-rate">{money(rate.dailyRateCents, rate.currency, lang)}</span></p>}
+            {rate && dates.length > 0 && selectedDeskIds.length > 0 && <div className="mt-5 border-t border-stone/10 pt-4" data-testid="list-cowork-assigned-desks">
+              <p className="text-[10px] leading-relaxed text-stone/45">{copy.assignedDesks}</p>
+              <ul className="mt-2 space-y-1.5">
+                {selectedDeskIds.map((deskId) => {
+                  const desk = rate.desks.find((item) => item.deskId === deskId);
+                  return <li key={deskId} className="flex items-center justify-between gap-3 text-xs text-stone/60" data-testid={`row-cowork-assigned-desk-${deskId}`}>
+                    <span>{copy.deskLabel} {String(deskId).padStart(2, '0')}</span>
+                    <span>{desk ? money(desk.dailyRateCents, rate.currency, lang) : '—'}</span>
+                  </li>;
+                })}
+              </ul>
+            </div>}
             <div className="mt-5 space-y-3 border-t border-stone/12 pt-4 text-sm">
               <div className="flex items-center justify-between gap-3 text-stone/65"><span>{copy.selectedDates}</span><span data-testid="text-cowork-days-count">{dates.length}</span></div>
               <div className="flex items-center justify-between gap-3 text-stone/65"><span>{copy.dailyTotal}</span><span data-testid="text-cowork-daily-total">{dates.length && rate ? money(dailyTotalCents, rate.currency, lang) : '—'}</span></div>

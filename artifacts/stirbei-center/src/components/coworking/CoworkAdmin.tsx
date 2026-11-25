@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CalendarDays, KeyRound, LoaderCircle, LogOut, RotateCcw, Save, ShieldCheck } from 'lucide-react';
 import { Link } from 'wouter';
 import {
+  getGetCoworkingAvailabilityQueryKey,
   getGetCoworkingAdminOverviewQueryKey,
   useCreateCoworkingAdminBlock,
   useCreateCoworkingAdminSession,
@@ -23,7 +24,12 @@ const today = () => {
   return `${fields.year}-${fields.month}-${fields.day}`;
 };
 const signInSchema = z.object({ password: z.string().min(1).max(256) });
-const rateSchema = z.object({ dailyRate: z.string().min(1).refine((value) => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 1_000_000 && /^\d+(\.\d{1,2})?$/.test(value), 'Enter a valid rate.') });
+const rateSchema = z.object({
+  rates: z.array(z.object({
+    deskId: z.number().int().min(1).max(12),
+    dailyRate: z.string().min(1).refine((value) => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 1_000_000 && /^\d+(\.\d{1,2})?$/.test(value), 'Enter a valid rate.'),
+  })).length(12),
+});
 type SignInFields = z.infer<typeof signInSchema>;
 type RateFields = z.infer<typeof rateSchema>;
 
@@ -38,6 +44,7 @@ export function CoworkAdmin() {
   const [date, setDate] = useState(today);
   const [signedOut, setSignedOut] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
   const overviewParams = useMemo(() => ({ date }), [date]);
   const overviewQuery = useGetCoworkingAdminOverview(overviewParams, {
     query: { queryKey: getGetCoworkingAdminOverviewQueryKey(overviewParams), enabled: !signedOut, retry: false },
@@ -48,7 +55,7 @@ export function CoworkAdmin() {
   const createBlock = useCreateCoworkingAdminBlock();
   const deleteBlock = useDeleteCoworkingAdminBlock();
   const signInForm = useForm<SignInFields>({ resolver: zodResolver(signInSchema), defaultValues: { password: '' } });
-  const rateForm = useForm<RateFields>({ resolver: zodResolver(rateSchema), defaultValues: { dailyRate: '' } });
+  const rateForm = useForm<RateFields>({ resolver: zodResolver(rateSchema), defaultValues: { rates: [] } });
   const initializedRateForDate = useRef('');
   const overview = overviewQuery.data;
   const isAuthenticated = Boolean(overview && !signedOut);
@@ -56,7 +63,12 @@ export function CoworkAdmin() {
   useEffect(() => {
     if (overview && initializedRateForDate.current !== date) {
       initializedRateForDate.current = date;
-      rateForm.reset({ dailyRate: (overview.dailyRateCents / 100).toFixed(2) });
+      rateForm.reset({
+        rates: overview.desks.map((desk) => ({
+          deskId: desk.deskId,
+          dailyRate: (desk.dailyRateCents / 100).toFixed(2),
+        })),
+      });
     }
   }, [overview, date, rateForm]);
 
@@ -66,26 +78,28 @@ export function CoworkAdmin() {
     login: 'Acces echipă', loginIntro: 'Autentifică-te cu parola echipei pentru a gestiona birourile.',
     password: 'Parolă de acces', passwordHint: 'Parola este transmisă securizat și nu este păstrată în browser.',
     signIn: 'Autentificare', signingIn: 'Se verifică…', loginError: 'Autentificarea nu a reușit. Verifică parola și încearcă din nou.',
-    retry: 'Reîncarcă', date: 'Data', overview: 'Situația zilei', rate: 'Tarif zilnic', rateHelp: 'RON pentru fiecare birou rezervat în această zi.',
-    saveRate: 'Salvează tariful', saving: 'Se salvează…', desks: 'Birouri', available: 'Disponibil', reserved: 'Rezervat', blocked: 'Blocat',
+    retry: 'Reîncarcă', date: 'Data', overview: 'Situația zilei', rate: 'Tarife per birou', rateHelp: 'Prețul se aplică pentru o zi și un birou.',
+    saveRate: 'Salvează prețurile', saving: 'Se salvează…', desks: 'Birouri', available: 'Disponibil', reserved: 'Rezervat', blocked: 'Blocat',
     block: 'Blochează biroul', unblock: 'Elimină blocarea', reservedBy: 'Rezervat de', email: 'E-mail',
     emptyName: 'Detaliile clientului apar după confirmarea plății.',
     noData: 'Nu am putut încărca situația administrativă.', loading: 'Încărcăm datele zilei…',
-    logout: 'Deconectare', rateSaved: 'Tariful a fost actualizat.', error: 'Acțiunea nu a putut fi finalizată. Reîncarcă și încearcă din nou.',
-    back: 'Înapoi la rezervări', dayCount: 'din 12 birouri', currency: 'RON',
+    logout: 'Deconectare', rateSaved: 'Prețurile birourilor au fost actualizate.', error: 'Acțiunea nu a putut fi finalizată. Reîncarcă și încearcă din nou.',
+    back: 'Înapoi la rezervări', dayCount: 'din 12 birouri', currency: 'RON', testRates: 'Tarife demonstrative — modifică-le înainte de lansare.',
+    deskRate: 'Preț / zi', reservedNotice: 'Biroul rezervat nu poate fi blocat.',
   } : {
     eyebrow: 'Știrbei Center · coworking administration', title: 'Desks & reservations',
     deck: 'A clear view of the selected day. Data reflects active reservations and desk blocks.',
     login: 'Staff access', loginIntro: 'Sign in with the team password to manage desks.',
     password: 'Staff password', passwordHint: 'Your password is sent securely and is never saved in the browser.',
     signIn: 'Sign in', signingIn: 'Checking…', loginError: 'Sign-in failed. Check the password and try again.',
-    retry: 'Reload', date: 'Date', overview: 'Daily overview', rate: 'Daily rate', rateHelp: 'RON for each desk booked on this date.',
-    saveRate: 'Save rate', saving: 'Saving…', desks: 'Desks', available: 'Available', reserved: 'Reserved', blocked: 'Blocked',
+    retry: 'Reload', date: 'Date', overview: 'Daily overview', rate: 'Prices per desk', rateHelp: 'The price applies to one desk for one day.',
+    saveRate: 'Save prices', saving: 'Saving…', desks: 'Desks', available: 'Available', reserved: 'Reserved', blocked: 'Blocked',
     block: 'Block desk', unblock: 'Remove block', reservedBy: 'Reserved by', email: 'Email',
     emptyName: 'Customer details appear once payment is confirmed.',
     noData: 'Administrative data could not be loaded.', loading: 'Loading the day…',
-    logout: 'Sign out', rateSaved: 'Daily rate updated.', error: 'That action could not be completed. Reload and try again.',
-    back: 'Back to booking', dayCount: 'of 12 desks', currency: 'RON',
+    logout: 'Sign out', rateSaved: 'Desk prices updated.', error: 'That action could not be completed. Reload and try again.',
+    back: 'Back to booking', dayCount: 'of 12 desks', currency: 'RON', testRates: 'Demo prices — update them before launch.',
+    deskRate: 'Price / day', reservedNotice: 'A reserved desk cannot be blocked.',
   };
 
   const loginSubmit = signInForm.handleSubmit(async ({ password }) => {
@@ -99,18 +113,26 @@ export function CoworkAdmin() {
       setActionError(copy.loginError);
     }
   });
-  const rateSubmit = rateForm.handleSubmit(async ({ dailyRate }) => {
+  const rateSubmit = rateForm.handleSubmit(async ({ rates }) => {
     setActionError('');
+    setActionNotice('');
     try {
-      const dailyRateCents = Math.round(Number(dailyRate) * 100);
-      await saveRate.mutateAsync({ data: { dailyRateCents } });
+      const normalizedRates = rates.map(({ deskId, dailyRate }) => ({
+        deskId,
+        dailyRateCents: Math.round(Number(dailyRate) * 100),
+      }));
+      await saveRate.mutateAsync({ data: { rates: normalizedRates } });
+      setActionNotice(copy.rateSaved);
+      rateForm.reset({ rates: rates.map((rate) => ({ ...rate })) });
       await queryClient.invalidateQueries({ queryKey: getGetCoworkingAdminOverviewQueryKey(overviewParams) });
+      await queryClient.invalidateQueries({ queryKey: getGetCoworkingAvailabilityQueryKey() });
     } catch {
       setActionError(copy.error);
     }
   });
   const toggleBlock = async (deskId: number, status: string) => {
     setActionError('');
+    setActionNotice('');
     try {
       if (status === 'blocked') await deleteBlock.mutateAsync({ deskId, date });
       else if (status === 'available') await createBlock.mutateAsync({ data: { deskId, date } });
@@ -187,26 +209,40 @@ export function CoworkAdmin() {
               </section>
               <section className="booking-panel border border-stone/15 p-5 md:p-7">
                 <p className="eyebrow">{copy.rate}</p>
-                <p className="mt-2 font-serif text-3xl font-light text-bronze">{formatRate(overview.dailyRateCents, overview.currency, lang)}</p>
+                <p className="mt-2 font-serif text-3xl font-light text-bronze">
+                  {formatRate(Math.min(...overview.desks.map((desk) => desk.dailyRateCents)), overview.currency, lang)}
+                  <span className="mx-2 text-stone/35">—</span>
+                  {formatRate(Math.max(...overview.desks.map((desk) => desk.dailyRateCents)), overview.currency, lang)}
+                </p>
                 <p className="mt-1 text-xs text-stone/45">{copy.rateHelp}</p>
-                <Form {...rateForm}>
-                  <form onSubmit={rateSubmit} className="mt-5 flex gap-2">
-                    <FormField control={rateForm.control} name="dailyRate" render={({ field }) => <FormItem className="min-w-0 flex-1"><FormLabel className="sr-only">{copy.rate}</FormLabel><FormControl><div className="relative"><input {...field} inputMode="decimal" type="number" min="0.01" step="0.01" className="booking-field pr-14" data-testid="input-admin-rate" /><span className="absolute right-3 top-3.5 font-mono text-[10px] text-stone/40">{copy.currency}</span></div></FormControl><FormMessage className="text-xs text-destructive" /></FormItem>} />
-                    <button type="submit" disabled={saveRate.isPending} aria-label={copy.saveRate} className="grid h-[50px] w-[50px] shrink-0 place-items-center bg-bronze text-background transition-colors hover:bg-stone disabled:opacity-50" data-testid="button-admin-save-rate">{saveRate.isPending ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}</button>
-                  </form>
-                </Form>
+                <p className="mt-4 border-l border-bronze/50 pl-3 text-xs leading-relaxed text-stone/50">{copy.testRates}</p>
               </section>
             </div>
 
             {actionError && <p className="mb-4 border-l border-destructive/60 bg-destructive/5 px-4 py-3 text-sm text-stone/70" role="alert" data-testid="status-admin-action-error">{actionError}</p>}
-            <section className="booking-panel border border-stone/15 p-5 md:p-7">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">{copy.desks} · {copy.dayCount}</p><h2 className="mt-2 font-serif text-2xl font-light">{copy.overview}</h2></div><span className="font-mono text-[10px] uppercase tracking-[.13em] text-stone/40">{date}</span></div>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {overview.desks.map((desk) => <article key={desk.deskId} className="border border-stone/12 bg-background/35 p-4" data-testid={`card-admin-desk-${desk.deskId}`}>
+            {actionNotice && <p className="mb-4 border-l border-bronze/60 bg-bronze/[.05] px-4 py-3 text-sm text-stone/75" role="status" data-testid="status-admin-action-success">{actionNotice}</p>}
+            <Form {...rateForm}>
+              <form onSubmit={rateSubmit}>
+                <section className="booking-panel border border-stone/15 p-5 md:p-7">
+                  <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                    <div><p className="eyebrow">{copy.desks} · {copy.dayCount}</p><h2 className="mt-2 font-serif text-2xl font-light">{copy.overview}</h2></div>
+                    <div className="flex items-center gap-4"><span className="font-mono text-[10px] uppercase tracking-[.13em] text-stone/40">{date}</span>
+                      <button type="submit" disabled={saveRate.isPending || !rateForm.formState.isDirty} className="inline-flex items-center gap-2 bg-bronze px-4 py-2.5 text-xs font-semibold text-background transition-colors hover:bg-stone disabled:cursor-not-allowed disabled:opacity-40" data-testid="button-admin-save-rate">
+                        {saveRate.isPending ? <LoaderCircle size={14} className="animate-spin" /> : <Save size={14} />}{saveRate.isPending ? copy.saving : copy.saveRate}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {overview.desks.map((desk, index) => <article key={desk.deskId} className="border border-stone/12 bg-background/35 p-4" data-testid={`card-admin-desk-${desk.deskId}`}>
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-serif text-3xl font-light tabular-nums">{String(desk.deskId).padStart(2, '0')}</span>
                     <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.1em] text-stone/55"><i className="status-dot" data-status={desk.status} />{copy[desk.status]}</span>
                   </div>
+                  <FormField control={rateForm.control} name={`rates.${index}.dailyRate`} render={({ field }) => <FormItem className="mt-4 border-t border-stone/10 pt-3">
+                    <FormLabel className="booking-label">{copy.deskRate}</FormLabel>
+                    <FormControl><div className="relative"><input {...field} inputMode="decimal" type="number" min="0.01" max="1000000" step="0.01" className="booking-field pr-14" data-testid={`input-admin-desk-rate-${desk.deskId}`} /><span className="absolute right-3 top-3.5 font-mono text-[10px] text-stone/40">{copy.currency}</span></div></FormControl>
+                    <FormMessage className="text-xs text-destructive" />
+                  </FormItem>} />
                   {desk.status === 'reserved' ? <div className="mt-4 min-h-14 border-t border-stone/10 pt-3">
                     <p className="font-mono text-[8px] uppercase tracking-[.11em] text-stone/38">{copy.reservedBy}</p>
                     <p className="mt-1 truncate text-sm text-stone/75">{desk.name || copy.emptyName}</p>
@@ -215,8 +251,10 @@ export function CoworkAdmin() {
                     <button type="button" onClick={() => void toggleBlock(desk.deskId, desk.status)} disabled={createBlock.isPending || deleteBlock.isPending} className="mt-1 inline-flex items-center gap-2 text-xs text-stone/60 transition-colors hover:text-bronze disabled:opacity-40" data-testid={`button-admin-toggle-block-${desk.deskId}`}>{desk.status === 'blocked' ? copy.unblock : copy.block}<ArrowRight size={12} /></button>
                   </div>}
                 </article>)}
-              </div>
-            </section>
+                  </div>
+                </section>
+              </form>
+            </Form>
           </>
         ) : (
           <div className="booking-panel flex flex-col items-start gap-4 border border-stone/15 p-8" role="alert" data-testid="status-admin-error"><p className="text-sm text-stone/65">{copy.noData}</p><button type="button" onClick={retryOverview} className="inline-flex items-center gap-2 text-sm text-bronze" data-testid="button-admin-retry-data"><RotateCcw size={14} />{copy.retry}</button></div>

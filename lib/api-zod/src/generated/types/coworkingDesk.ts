@@ -13,5 +13,7 @@ export interface CoworkingDesk {
      * @maximum 12
      */
   deskId: number;
+  /** @minimum 1 */
+  dailyRateCents: number;
   status: CoworkingDeskStatus;
 }

@@ -32,6 +32,7 @@ export const getCoworkingAvailabilityResponseDailyRateCentsMin = 0;
 
 export const getCoworkingAvailabilityResponseDesksItemDeskIdMax = 12;
 
+
 export const getCoworkingAvailabilityResponseDesksMin = 12;
 export const getCoworkingAvailabilityResponseDesksMax = 12;
 
@@ -43,6 +44,7 @@ export const GetCoworkingAvailabilityResponse = zod.object({
   "currency": zod.enum(['ron']),
   "desks": zod.array(zod.object({
   "deskId": zod.number().int().min(1).max(getCoworkingAvailabilityResponseDesksItemDeskIdMax),
+  "dailyRateCents": zod.number().int().min(1),
   "status": zod.enum(['available', 'reserved', 'blocked'])
 })).min(getCoworkingAvailabilityResponseDesksMin).max(getCoworkingAvailabilityResponseDesksMax)
 })
@@ -58,6 +60,8 @@ export const createCoworkingCheckoutBodyDeskIdsItemMax = 12;
 
 export const createCoworkingCheckoutBodyDeskIdsMax = 12;
 
+export const createCoworkingCheckoutBodyExpectedAmountCentsMax = 1000000000000;
+
 export const createCoworkingCheckoutBodyNameMin = 2;
 export const createCoworkingCheckoutBodyNameMax = 120;
 
@@ -68,6 +72,7 @@ export const createCoworkingCheckoutBodyEmailMax = 254;
 export const CreateCoworkingCheckoutBody = zod.object({
   "dates": zod.array(zod.string().regex(createCoworkingCheckoutBodyDatesItemRegExp)).min(1).max(createCoworkingCheckoutBodyDatesMax),
   "deskIds": zod.array(zod.number().int().min(1).max(createCoworkingCheckoutBodyDeskIdsItemMax)).min(1).max(createCoworkingCheckoutBodyDeskIdsMax),
+  "expectedAmountCents": zod.number().int().min(1).max(createCoworkingCheckoutBodyExpectedAmountCentsMax),
   "name": zod.string().min(createCoworkingCheckoutBodyNameMin).max(createCoworkingCheckoutBodyNameMax),
   "email": zod.string().email().max(createCoworkingCheckoutBodyEmailMax)
 })
@@ -178,6 +183,7 @@ export const getCoworkingAdminOverviewResponseDailyRateCentsMin = 0;
 
 export const getCoworkingAdminOverviewResponseDesksItemDeskIdMax = 12;
 
+
 export const getCoworkingAdminOverviewResponseDesksMin = 12;
 export const getCoworkingAdminOverviewResponseDesksMax = 12;
 
@@ -189,6 +195,7 @@ export const GetCoworkingAdminOverviewResponse = zod.object({
   "currency": zod.enum(['ron']),
   "desks": zod.array(zod.object({
   "deskId": zod.number().int().min(1).max(getCoworkingAdminOverviewResponseDesksItemDeskIdMax),
+  "dailyRateCents": zod.number().int().min(1),
   "status": zod.enum(['available', 'reserved', 'blocked']),
   "reservationId": zod.string().uuid().nullable(),
   "name": zod.string().nullable(),
@@ -198,21 +205,38 @@ export const GetCoworkingAdminOverviewResponse = zod.object({
 
 
 /**
- * @summary Update the configurable daily desk rate
+ * @summary Update the daily rate for all shared-office desks
  */
-export const updateCoworkingAdminSettingsBodyDailyRateCentsMax = 100000000;
+export const updateCoworkingAdminSettingsBodyRatesItemDeskIdMax = 12;
+
+export const updateCoworkingAdminSettingsBodyRatesItemDailyRateCentsMax = 100000000;
+
+export const updateCoworkingAdminSettingsBodyRatesMin = 12;
+export const updateCoworkingAdminSettingsBodyRatesMax = 12;
 
 
 
 export const UpdateCoworkingAdminSettingsBody = zod.object({
-  "dailyRateCents": zod.number().int().min(1).max(updateCoworkingAdminSettingsBodyDailyRateCentsMax)
+  "rates": zod.array(zod.object({
+  "deskId": zod.number().int().min(1).max(updateCoworkingAdminSettingsBodyRatesItemDeskIdMax),
+  "dailyRateCents": zod.number().int().min(1).max(updateCoworkingAdminSettingsBodyRatesItemDailyRateCentsMax)
+})).min(updateCoworkingAdminSettingsBodyRatesMin).max(updateCoworkingAdminSettingsBodyRatesMax)
 })
 
+export const updateCoworkingAdminSettingsResponseRatesItemDeskIdMax = 12;
+
+export const updateCoworkingAdminSettingsResponseRatesItemDailyRateCentsMax = 100000000;
+
+export const updateCoworkingAdminSettingsResponseRatesMin = 12;
+export const updateCoworkingAdminSettingsResponseRatesMax = 12;
 
 
 
 export const UpdateCoworkingAdminSettingsResponse = zod.object({
-  "dailyRateCents": zod.number().int().min(1),
+  "rates": zod.array(zod.object({
+  "deskId": zod.number().int().min(1).max(updateCoworkingAdminSettingsResponseRatesItemDeskIdMax),
+  "dailyRateCents": zod.number().int().min(1).max(updateCoworkingAdminSettingsResponseRatesItemDailyRateCentsMax)
+})).min(updateCoworkingAdminSettingsResponseRatesMin).max(updateCoworkingAdminSettingsResponseRatesMax),
   "currency": zod.enum(['ron'])
 })
 
@@ -234,8 +258,10 @@ export const createCoworkingAdminBlockResponseDeskIdMax = 12;
 
 
 
+
 export const CreateCoworkingAdminBlockResponse = zod.object({
   "deskId": zod.number().int().min(1).max(createCoworkingAdminBlockResponseDeskIdMax),
+  "dailyRateCents": zod.number().int().min(1),
   "status": zod.enum(['available', 'reserved', 'blocked']),
   "reservationId": zod.string().uuid().nullable(),
   "name": zod.string().nullable(),

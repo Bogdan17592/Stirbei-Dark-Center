@@ -48,6 +48,13 @@ export const coworkingDeskBlocksTable = pgTable(
   ],
 );
 
+export const coworkingDeskRatesTable = pgTable("coworking_desk_rates", {
+  deskId: integer("desk_id").primaryKey(),
+  dailyRateCents: integer("daily_rate_cents").notNull(),
+  stripePriceId: text("stripe_price_id"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const coworkingSettingsTable = pgTable("coworking_settings", {
   id: integer("id").primaryKey().default(1),
   dailyRateCents: integer("daily_rate_cents").notNull().default(0),
@@ -59,4 +66,5 @@ export const coworkingSettingsTable = pgTable("coworking_settings", {
 
 export type CoworkingBooking = typeof coworkingBookingsTable.$inferSelect;
 export type CoworkingDeskBlock = typeof coworkingDeskBlocksTable.$inferSelect;
+export type CoworkingDeskRate = typeof coworkingDeskRatesTable.$inferSelect;
 export type CoworkingSettings = typeof coworkingSettingsTable.$inferSelect;

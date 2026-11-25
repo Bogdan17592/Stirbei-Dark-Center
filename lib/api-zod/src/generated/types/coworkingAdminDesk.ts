@@ -13,6 +13,8 @@ export interface CoworkingAdminDesk {
      * @maximum 12
      */
   deskId: number;
+  /** @minimum 1 */
+  dailyRateCents: number;
   status: CoworkingAdminDeskStatus;
   /** @nullable */
   reservationId: string | null;

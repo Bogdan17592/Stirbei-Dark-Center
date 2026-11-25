@@ -28,6 +28,8 @@ export interface CoworkingDesk {
      * @maximum 12
      */
   deskId: number;
+  /** @minimum 1 */
+  dailyRateCents: number;
   status: CoworkingDeskStatus;
 }
 
@@ -65,6 +67,11 @@ export interface CoworkingCheckoutInput {
      * @items.maximum 12
      */
   deskIds: number[];
+  /**
+     * @minimum 1
+     * @maximum 1000000000000
+     */
+  expectedAmountCents: number;
   /**
      * @minLength 2
      * @maxLength 120
@@ -158,6 +165,8 @@ export interface CoworkingAdminDesk {
      * @maximum 12
      */
   deskId: number;
+  /** @minimum 1 */
+  dailyRateCents: number;
   status: CoworkingAdminDeskStatus;
   /** @nullable */
   reservationId: string | null;
@@ -187,12 +196,25 @@ export interface CoworkingAdminOverview {
   desks: CoworkingAdminDesk[];
 }
 
-export interface CoworkingAdminSettingsInput {
+export interface CoworkingDeskRateInput {
+  /**
+     * @minimum 1
+     * @maximum 12
+     */
+  deskId: number;
   /**
      * @minimum 1
      * @maximum 100000000
      */
   dailyRateCents: number;
+}
+
+export interface CoworkingAdminSettingsInput {
+  /**
+     * @minItems 12
+     * @maxItems 12
+     */
+  rates: CoworkingDeskRateInput[];
 }
 
 export type CoworkingAdminSettingsCurrency = typeof CoworkingAdminSettingsCurrency[keyof typeof CoworkingAdminSettingsCurrency];
@@ -203,8 +225,11 @@ export const CoworkingAdminSettingsCurrency = {
 } as const;
 
 export interface CoworkingAdminSettings {
-  /** @minimum 1 */
-  dailyRateCents: number;
+  /**
+     * @minItems 12
+     * @maxItems 12
+     */
+  rates: CoworkingDeskRateInput[];
   currency: CoworkingAdminSettingsCurrency;
 }
 
