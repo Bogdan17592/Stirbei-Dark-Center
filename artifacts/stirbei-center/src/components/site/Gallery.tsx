@@ -5,7 +5,20 @@ import { img } from './Header';
 import { SectionHead } from './Sections';
 
 const files = ['hero.jpg', 'interior-wide.jpg', 'details-wide.jpg', 'exterior.jpg', 'conference.jpg', 'lobby.jpg', 'stairs.jpg', 'foyer.jpg', 'atelier.jpg', 'rooftop.jpg', 'entrance.jpg', 'staircase-detail.jpg'];
-const spans = ['md:col-span-8 aspect-[16/7]', 'md:col-span-4 aspect-[4/5] md:row-span-2', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[3/4]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-4 aspect-[4/3]', 'md:col-span-6 aspect-[4/3]', 'md:col-span-6 aspect-[4/3]'];
+const tileSpans = [
+  'lg:col-span-2 lg:row-span-2',
+  'lg:col-span-2 lg:row-span-2',
+  'lg:col-span-1',
+  'lg:col-span-1',
+  'lg:col-span-1',
+  'lg:col-span-1',
+  'lg:col-span-2 lg:row-span-2',
+  'lg:col-span-2 lg:row-span-2',
+  'lg:col-span-1',
+  'lg:col-span-1',
+  'lg:col-span-1',
+  'lg:col-span-1',
+];
 
 export function Gallery() {
   const { t } = useLang();
@@ -33,14 +46,17 @@ export function Gallery() {
   return (
     <section id="gallery" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
       <SectionHead eyebrow={t.gallery.eyebrow} h={t.gallery.h} />
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 lg:auto-rows-[clamp(130px,12vw,180px)]">
         {files.map((f, i) => (
           <button key={f} type="button" onClick={() => open(i)} aria-label={`${t.gallery.open}: ${t.gallery.alts[i]}`} data-testid={`button-gallery-${i}`}
-            className={`mask-reveal group relative overflow-hidden ${spans[i]}`} style={{ ['--d' as string]: `${(i % 3) * 120}ms` }}>
-            <img src={img(f)} alt={t.gallery.alts[i]} loading="lazy" className="grade w-full h-full object-cover transition-all duration-[1.2s] group-hover:scale-105 group-hover:[filter:none]" />
-            <span className="absolute inset-0 bg-heraldic/0 group-hover:bg-heraldic/20 transition-colors duration-500" />
-            <span className="absolute top-3 right-3 w-10 h-10 grid place-items-center bg-background/70 backdrop-blur opacity-0 group-hover:opacity-100 group-hover:rotate-90 transition-all duration-500"><Plus className="w-4 h-4" /></span>
-            <span className="absolute bottom-3 left-3 font-mono text-[10px] tracking-[.2em] text-stone/80 uppercase opacity-0 group-hover:opacity-100 transition-opacity">{t.gallery.alts[i]}</span>
+            className={`mask-reveal group relative aspect-[4/3] overflow-hidden bg-card lg:aspect-auto ${tileSpans[i]}`} style={{ ['--d' as string]: `${(i % 4) * 70}ms` }}>
+            <img src={img(f)} alt={t.gallery.alts[i]} loading="lazy" className="grade absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.035] group-hover:[filter:none]" />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/0 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
+            <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-3 pb-3 pt-10 text-left md:px-4 md:pb-4">
+              <span className="shrink-0 font-mono text-[9px] tracking-[.16em] text-white/75">{String(i + 1).padStart(2, '0')}</span>
+              <span className="line-clamp-2 text-right font-serif text-xs leading-tight text-white md:text-sm">{t.gallery.alts[i]}</span>
+            </span>
+            <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center border border-white/35 bg-black/20 text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:rotate-90 group-hover:opacity-100"><Plus className="h-4 w-4" /></span>
           </button>
         ))}
       </div>

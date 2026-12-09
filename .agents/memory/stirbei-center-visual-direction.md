@@ -7,7 +7,7 @@ The user wants the Știrbei Center website to be modern, light, bilingual in Rom
 
 **Why:** The user explicitly requested a light theme and previously said oversized text, empty sections, and table-style room layouts made the site feel wrong.
 
-**How to apply:** Keep section spacing compact, use visible venue photography to support key areas, and present room configurations as clear individual choices rather than a table or seating diagram.
+**How to apply:** Keep section spacing compact, use visible venue photography to support key areas, make the gallery feel intentionally composed rather than scattered, and present room configurations as clear individual choices rather than a table or seating diagram.
 
 The header should link to the About section, Gallery, and Contact only; the mobile menu should not add a divider after About.
 
