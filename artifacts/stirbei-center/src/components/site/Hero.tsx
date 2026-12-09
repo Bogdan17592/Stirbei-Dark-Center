@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { Link } from 'wouter';
+import { ArrowDown } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
 import { img } from './Header';
 
@@ -13,7 +12,6 @@ export function Hero() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const lines = [t.hero.l1, t.hero.l2];
   return (
     <section id="top" className="relative min-h-[100dvh] overflow-hidden flex flex-col justify-end">
       <div ref={bg} className="absolute inset-0 will-change-transform">
@@ -28,23 +26,16 @@ export function Hero() {
           <span className="h-px w-9 bg-bronze" />
           <p className="eyebrow">{t.hero.kicker}</p>
         </div>
-        <h1 key={t.hero.l1} className="max-w-5xl font-sans font-semibold text-[clamp(2.5rem,6vw,5.75rem)] leading-[1] tracking-[-.04em]">
-          {lines.map((l, i) => (
-            <span key={i} className="block overflow-hidden pb-[.07em]">
-              <span className={`block rise ${i === 1 ? 'text-bronze' : ''}`} style={{ ['--d' as string]: `${200 + i * 100}ms` }}>{l}</span>
-            </span>
-          ))}
+        <h1 key={t.hero.title} className="max-w-5xl font-sans font-semibold text-[clamp(2.5rem,6vw,5.75rem)] leading-[1] tracking-[-.04em]">
+          <span className="block overflow-hidden pb-[.07em]">
+            <span className="block rise" style={{ ['--d' as string]: '200ms' }}>{t.hero.title}</span>
+          </span>
         </h1>
-        <div className="mt-7 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="mt-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
           <p className="max-w-md text-stone/78 text-base md:text-lg leading-relaxed font-light">{t.hero.sub}</p>
-          <div className="flex flex-wrap items-center gap-6">
-            <Link href="/contact#booking" className="group inline-flex items-center gap-3 bg-bronze text-background px-6 py-4 text-sm font-semibold tracking-wide hover:bg-stone transition-colors" data-testid="button-hero-cta">
-              {t.hero.cta}<ArrowUpRight className="w-4 h-4 group-hover:rotate-45 transition-transform" />
-            </Link>
-            <a href="#story" className="hidden md:inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone" data-testid="link-scroll">
-              <ArrowDown className="w-3.5 h-3.5 animate-bounce motion-reduce:animate-none" />{t.hero.scroll}
-            </a>
-          </div>
+          <a href="#story" className="hidden md:inline-flex items-center gap-2 eyebrow text-stone/60 hover:text-stone" data-testid="link-scroll">
+            <ArrowDown className="w-3.5 h-3.5 animate-bounce motion-reduce:animate-none" />{t.hero.scroll}
+          </a>
         </div>
         <div className="mt-8 md:mt-10 flex items-center gap-4 border-t border-stone/20 pt-5 max-w-5xl">
           <span className="font-mono text-xs tracking-[.18em] text-bronze">1883</span>
