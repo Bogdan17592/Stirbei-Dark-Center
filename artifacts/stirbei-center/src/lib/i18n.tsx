@@ -17,7 +17,7 @@ const dict = {
     marquee: ['Întâlniri', 'Training', 'Lansări de produs', 'Evenimente private', 'Conferințe de presă'],
     ribbon: { label: 'Fotografii Știrbei Center', captions: ['Foaier restaurat', 'Arhitectură originală', 'O vedere deasupra orașului', 'Detalii din clădire', 'Scara istorică'] },
     story: { eyebrow: '01 — Povestea', h: 'Un spațiu pentru întâlniri și idei.', p: 'Știrbei Center reunește clădirea istorică din 1883 și clădirea nouă. În cea veche, foaierul original a fost păstrat, iar sala de conferințe este adaptată întâlnirilor de azi.', imageAlt: 'Clădirea nouă Știrbei Center, alături de clădirea istorică' },
-    spaces: { eyebrow: '03 — Spații și configurări', h: 'Sala de conferințe și spațiile din jur.', sqm: 'mp', featureLabel: 'Foaierul original', featureAlt: 'Foaierul original Știrbei Center, cu arcade din cărămidă', items: [
+    spaces: { eyebrow: '03 — Spații și configurări', h: 'Sala de conferințe și spațiile din jur.', sqm: 'mp', featureAlt: 'Structura interioară din lemn a Știrbei Center', items: [
       { n: 'Sala de conferințe', sqm: 90, d: 'Pentru întâlniri de business, negocieri, prezentări și training.' },
       { n: 'Lobby', sqm: 30, d: 'Foaierul original al casei a fost păstrat.' },
       { n: 'Hol', sqm: 50, d: 'Spațiu de circulație alăturat sălii principale.' },
@@ -69,7 +69,7 @@ const dict = {
     marquee: ['Meetings', 'Training', 'Product launches', 'Private events', 'Press conferences'],
     ribbon: { label: 'Photos of Știrbei Center', captions: ['Restored foyer', 'Original architecture', 'A view above the city', 'Details of the building', 'Historic staircase'] },
     story: { eyebrow: '01 — Story', h: 'A space for ideas and meetings.', p: 'Știrbei Center brings together the historic 1883 building and the new building. In the older building, the original foyer has been preserved, and the conference room has been adapted for today’s meetings.', imageAlt: 'The new Știrbei Center building beside the historic building' },
-    spaces: { eyebrow: '03 — Spaces & setups', h: 'The conference room and adjoining spaces.', sqm: 'sqm', featureLabel: 'The original foyer', featureAlt: 'Știrbei Center original foyer with brick arches', items: [
+    spaces: { eyebrow: '03 — Spaces & setups', h: 'The conference room and adjoining spaces.', sqm: 'sqm', featureAlt: 'Interior timber structure at Știrbei Center', items: [
       { n: 'Conference room', sqm: 90, d: 'For business meetings, negotiations, presentations and training.' },
       { n: 'Lobby', sqm: 30, d: 'The original foyer of the house has been preserved.' },
       { n: 'Hall', sqm: 50, d: 'Circulation space alongside the main room.' },

@@ -10,7 +10,7 @@ export const img = (f: string) => `${import.meta.env.BASE_URL}images/${f}`;
 function LangSwitch({ testPrefix }: { testPrefix: string }) {
   const { lang, setLang, t } = useLang();
   return (
-    <div role="group" aria-label={t.langLabel} className="flex items-center font-mono text-[11px] tracking-[.2em] border border-stone/20">
+    <div role="group" aria-label={t.langLabel} className="flex items-center font-mono text-xs tracking-[.2em] border border-stone/20">
       {(['ro', 'en'] as Lang[]).map((l) => (
         <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} data-testid={`${testPrefix}-lang-${l}`}
           className={`px-2.5 py-1.5 uppercase transition-colors ${lang === l ? 'bg-bronze text-background' : 'text-stone/70 hover:text-stone'}`}>{l}</button>
@@ -46,7 +46,7 @@ export function Header() {
           <Link href="/" onClick={() => location === '/' && window.scrollTo({ top: 0 })} className="flex items-center gap-3 group" data-testid="link-home">
             <BrandMark />
           </Link>
-          <nav className="hidden lg:flex items-center gap-5 text-[11px] font-medium tracking-[.025em] text-stone/70">
+          <nav className="hidden lg:flex items-center gap-5 text-[13px] font-medium tracking-[.025em] text-stone/70">
             {headerItems.map((item, i) => (
               <span key={item.key} className="flex items-center gap-5">
                 <NavLink item={item} testId={`link-nav-${item.key}`}

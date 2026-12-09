@@ -15,11 +15,11 @@ The header should link to the About section, Gallery, and Contact only; the mobi
 
 **How to apply:** Do not add navigation links for Spaces, Events, Reservations, FAQ, or other home sections to the header.
 
-In the Story section, keep the left text pinned while the right-side photo scrolls; do not animate the text on scroll.
+In the Story section, keep the left text pinned at the same viewport position while the section is in view and the right-side photo scrolls; release it when the section ends and do not animate the text on scroll.
 
-**Why:** The user asked for the text to remain in place instead of shifting as the page scrolls.
+**Why:** The user reported that CSS sticky still let the text move while scrolling.
 
-**How to apply:** Keep the text column sticky on desktop and disable reveal transforms inside that column.
+**How to apply:** Pin the text during the Story section's scroll range, release it at the section boundary, and disable reveal transforms inside that column.
 
 The co-working service is no longer part of the public website. Its API, stored booking records, and Stripe configuration remain preserved.
 

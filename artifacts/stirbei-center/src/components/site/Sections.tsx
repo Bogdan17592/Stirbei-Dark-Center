@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, ChevronDown, CalendarDays, MessageCircle, FileText } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
 import { img } from './Header';
@@ -16,12 +16,76 @@ export function SectionHead({ eyebrow, h }: { eyebrow: string; h: string }) {
 
 export function Story() {
   const { t } = useLang();
+  const sectionRef = useRef<HTMLElement>(null);
+  const copySlotRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const slot = copySlotRef.current;
+    const copy = copyRef.current;
+    if (!section || !slot || !copy) return;
+
+    const topOffset = 128;
+    const sectionPaddingBottom = 112;
+    let frame = 0;
+
+    const release = () => {
+      copy.style.position = '';
+      copy.style.top = '';
+      copy.style.left = '';
+      copy.style.width = '';
+      copy.style.zIndex = '';
+      slot.style.minHeight = '';
+    };
+
+    const updatePin = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (window.innerWidth < 768) {
+          release();
+          return;
+        }
+
+        const sectionRect = section.getBoundingClientRect();
+        const copyHeight = copy.getBoundingClientRect().height;
+        const slotRect = slot.getBoundingClientRect();
+        const shouldPin = sectionRect.top <= 0
+          && sectionRect.bottom > sectionPaddingBottom;
+
+        if (!shouldPin) {
+          release();
+          return;
+        }
+
+        slot.style.minHeight = `${copyHeight}px`;
+        copy.style.position = 'fixed';
+        copy.style.top = `${topOffset}px`;
+        copy.style.left = `${slotRect.left}px`;
+        copy.style.width = `${slotRect.width}px`;
+        copy.style.zIndex = '20';
+      });
+    };
+
+    updatePin();
+    window.addEventListener('scroll', updatePin, { passive: true });
+    window.addEventListener('resize', updatePin);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updatePin);
+      window.removeEventListener('resize', updatePin);
+      release();
+    };
+  }, [t.story.h, t.story.p]);
+
   return (
-    <section id="story" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
+    <section ref={sectionRef} id="story" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
       <div className="grid md:grid-cols-12 gap-10 md:gap-6 items-start">
-        <div className="story-copy md:col-span-5 md:sticky md:top-32 md:self-start">
-          <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
-          <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
+        <div ref={copySlotRef} className="md:col-span-5">
+          <div ref={copyRef} className="story-copy">
+            <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
+            <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
+          </div>
         </div>
         <div className="md:col-span-7 md:col-start-6">
           <figure className="mask-reveal relative" style={d(200)}>
@@ -206,9 +270,8 @@ export function Spaces() {
           </figure>
           <div className="lg:col-span-5 grid gap-5">
             <figure className="reveal border border-stone/15 bg-background/35" style={d(100)}>
-              <figcaption className="px-5 pt-4 font-mono text-[10px] uppercase tracking-[.18em] text-bronze">{t.spaces.featureLabel}</figcaption>
               <div className="group relative m-4 min-h-[220px] overflow-hidden border border-stone/10 md:min-h-[280px]">
-                <img src={img('lobby.jpg')} alt={t.spaces.featureAlt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
+                <img src={img('architectural-courtyard.jpg')} alt={t.spaces.featureAlt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
               </div>
             </figure>
@@ -289,7 +352,7 @@ export function Events() {
               <li key={i} className="reveal" style={d(i * 80)}>
                 <button type="button" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} data-testid={`button-event-${i}`}
                   className="w-full text-left py-5 border-b border-stone/15 group">
-                  <span className={`font-serif text-3xl md:text-5xl font-light transition-colors duration-300 ${hover === i ? 'text-stone italic' : 'text-stone/35'}`}>{e.n}</span>
+                  <span className={`font-serif text-[21px] md:text-[34px] font-light transition-colors duration-300 ${hover === i ? 'text-stone italic' : 'text-stone/35'}`}>{e.n}</span>
                   <span className={`block text-sm text-stone/65 overflow-hidden transition-all duration-500 ${hover === i ? 'max-h-10 mt-2 opacity-100' : 'max-h-0 opacity-0'}`}>{e.d}</span>
                 </button>
               </li>

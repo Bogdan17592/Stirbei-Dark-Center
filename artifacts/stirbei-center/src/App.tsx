@@ -4,7 +4,7 @@ import { LangProvider, useLang } from '@/lib/i18n';
 import { PageShell } from '@/components/site/PageShell';
 import { Header } from '@/components/site/Header';
 import { Hero, Marquee } from '@/components/site/Hero';
-import { Story, Process, Spaces, Events, Booking, FAQ } from '@/components/site/Sections';
+import { Story, Process, Spaces, Events, FAQ } from '@/components/site/Sections';
 import { Gallery } from '@/components/site/Gallery';
 import { Contact } from '@/components/site/Contact';
 
@@ -34,7 +34,7 @@ function Home() {
 }
 
 const GalleryPage = () => <PageShell page="gallery"><Gallery /></PageShell>;
-const ContactPage = () => <PageShell page="contact"><Contact /><Booking /></PageShell>;
+const ContactPage = () => <PageShell page="contact"><Contact /></PageShell>;
 function NotFound() {
   const { t } = useLang();
   return (

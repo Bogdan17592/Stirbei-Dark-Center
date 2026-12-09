@@ -14,7 +14,6 @@ export const navItems: NavItem[] = [
   { key: 'about', to: 'story', route: false },
   { key: 'spaces', to: 'spaces', route: false },
   { key: 'events', to: 'events', route: false },
-  { key: 'booking', to: '/contact#booking', route: true },
   { key: 'faq', to: 'faq', route: false },
   { key: 'gallery', to: '/gallery', route: true },
   { key: 'contact', to: '/contact', route: true },
