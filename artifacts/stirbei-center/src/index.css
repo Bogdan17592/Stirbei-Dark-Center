@@ -39,45 +39,45 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root, .dark {
-  --background: 218 19% 7%;
-  --foreground: 210 18% 93%;
-  --border: 218 16% 20%;
-  --card: 218 18% 11%;
-  --card-foreground: 210 18% 93%;
-  --card-border: 218 16% 20%;
-  --popover: 218 18% 11%;
-  --popover-foreground: 210 18% 93%;
-  --popover-border: 218 16% 20%;
-  --primary: 37 76% 59%;
-  --primary-foreground: 218 19% 7%;
-  --secondary: 202 28% 16%;
-  --secondary-foreground: 210 18% 93%;
-  --muted: 218 16% 13%;
-  --muted-foreground: 210 12% 60%;
-  --accent: 202 28% 16%;
-  --accent-foreground: 210 18% 93%;
+:root {
+  --background: 42 34% 96%;
+  --foreground: 218 25% 18%;
+  --border: 35 19% 83%;
+  --card: 39 29% 92%;
+  --card-foreground: 218 25% 18%;
+  --card-border: 35 19% 83%;
+  --popover: 42 34% 96%;
+  --popover-foreground: 218 25% 18%;
+  --popover-border: 35 19% 83%;
+  --primary: 18 46% 39%;
+  --primary-foreground: 42 34% 96%;
+  --secondary: 158 17% 88%;
+  --secondary-foreground: 218 25% 18%;
+  --muted: 38 22% 90%;
+  --muted-foreground: 216 11% 42%;
+  --accent: 158 17% 88%;
+  --accent-foreground: 218 25% 18%;
   --destructive: 8 60% 48%;
-  --destructive-foreground: 38 28% 92%;
-  --input: 218 16% 23%;
-  --ring: 37 76% 59%;
-  --sidebar: 218 18% 11%;
-  --sidebar-foreground: 210 18% 93%;
-  --sidebar-border: 218 16% 20%;
-  --sidebar-primary: 37 76% 59%;
-  --sidebar-primary-foreground: 218 19% 7%;
-  --sidebar-accent: 202 28% 16%;
-  --sidebar-accent-foreground: 210 18% 93%;
-  --sidebar-ring: 37 76% 59%;
-  --chart-1: 37 76% 59%; --chart-2: 202 40% 42%; --chart-3: 210 18% 78%; --chart-4: 193 28% 50%; --chart-5: 12 55% 54%;
-  --bronze: 37 76% 59%;
-  --heraldic: 202 28% 16%;
-  --stone: 210 18% 93%;
+  --destructive-foreground: 42 34% 96%;
+  --input: 35 19% 78%;
+  --ring: 18 46% 39%;
+  --sidebar: 39 29% 92%;
+  --sidebar-foreground: 218 25% 18%;
+  --sidebar-border: 35 19% 83%;
+  --sidebar-primary: 18 46% 39%;
+  --sidebar-primary-foreground: 42 34% 96%;
+  --sidebar-accent: 158 17% 88%;
+  --sidebar-accent-foreground: 218 25% 18%;
+  --sidebar-ring: 18 46% 39%;
+  --chart-1: 18 46% 39%; --chart-2: 158 24% 42%; --chart-3: 218 25% 32%; --chart-4: 39 55% 58%; --chart-5: 12 55% 54%;
+  --bronze: 18 46% 39%;
+  --heraldic: 158 17% 86%;
+  --stone: 218 25% 18%;
   --app-font-sans: 'Manrope', system-ui, sans-serif;
   --app-font-serif: 'Fraunces', Georgia, serif;
   --app-font-heading: 'Space Grotesk', 'Manrope', sans-serif;
   --app-font-mono: 'Spline Sans Mono', ui-monospace, monospace;
-  --radius: 2px;
+  --radius: 3px;
 }
 
 @layer base {
@@ -96,30 +96,30 @@
 .stirbei-site h3 { font-weight: 500; letter-spacing: -.025em; }
 
 body::after {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .025; mix-blend-mode: overlay;
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .018; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .eyebrow { font-family: var(--app-font-mono); font-size: .66rem; letter-spacing: .17em; text-transform: uppercase; color: hsl(var(--bronze)); }
 .outline-type { color: transparent; -webkit-text-stroke: 1px hsl(var(--bronze) / .55); }
-.grade { filter: saturate(.78) contrast(1.04) brightness(.83); }
+.grade { filter: saturate(.78) contrast(1.02) brightness(.94); }
 .bg-card { background-image: linear-gradient(145deg, hsl(var(--card)), hsl(var(--background))); }
 .section-surface { background: linear-gradient(135deg, hsl(var(--card)), hsl(var(--background))); }
 .photo-frame { border: 1px solid hsl(var(--stone) / .14); border-radius: 3px; }
 
-input, select, textarea { color-scheme: dark; }
+input, select, textarea { color-scheme: light; }
 .booking-field {
   width: 100%;
   border: 1px solid hsl(var(--stone) / .2);
   border-radius: 2px;
-  background: hsl(var(--background) / .45);
+  background: hsl(var(--background) / .82);
   padding: .85rem 1rem;
   color: hsl(var(--foreground));
   outline: none;
   transition: border-color .25s ease, background-color .25s ease;
 }
-.booking-field:focus { border-color: hsl(var(--bronze) / .85); background: hsl(var(--background) / .8); }
-.booking-field::placeholder { color: hsl(var(--stone) / .38); }
+.booking-field:focus { border-color: hsl(var(--bronze) / .85); background: hsl(var(--background)); }
+.booking-field::placeholder { color: hsl(var(--stone) / .48); }
 .booking-label {
   display: block;
   margin-bottom: .5rem;
@@ -130,13 +130,9 @@ input, select, textarea { color-scheme: dark; }
   text-transform: uppercase;
 }
 
-.booking-choice {
-  color-scheme: dark;
-  accent-color: hsl(var(--bronze));
-}
 .booking-panel {
   background: linear-gradient(145deg, hsl(var(--card) / .94), hsl(var(--background) / .92));
-  box-shadow: 0 28px 90px hsl(218 25% 2% / .28);
+  box-shadow: 0 28px 90px hsl(218 25% 20% / .08);
 }
 
 .reveal { opacity: 1; transform: translateY(10px); transition: transform 700ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
@@ -161,21 +157,23 @@ input, select, textarea { color-scheme: dark; }
 .link-line { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s cubic-bezier(.2,.7,.2,1); }
 .link-line:hover { background-size: 100% 1px; }
 
-.desk-tile {
-  min-height: 104px;
-  border: 1px solid hsl(var(--stone) / .18);
-  background: linear-gradient(145deg, hsl(var(--card) / .82), hsl(var(--background) / .72));
-  transition: transform .22s ease, border-color .22s ease, background-color .22s ease, opacity .22s ease;
+.stirbei-site {
+  --paper-edge: hsl(35 19% 83% / .78);
 }
-.desk-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: hsl(var(--bronze) / .7); }
-.desk-tile[aria-pressed="true"] { border-color: hsl(var(--bronze)); background: hsl(var(--bronze) / .12); }
-.desk-tile[data-status="reserved"] { border-color: hsl(var(--stone) / .08); background: hsl(var(--stone) / .035); }
-.desk-tile[data-status="blocked"] { border-style: dashed; border-color: hsl(var(--destructive) / .35); background: hsl(var(--destructive) / .045); }
-.cowork-wrap { background: radial-gradient(ellipse at 82% 0%, hsl(var(--heraldic) / .55), transparent 50%), hsl(var(--background)); }
-.admin-grid { background-image: linear-gradient(hsl(var(--stone) / .025) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--stone) / .025) 1px, transparent 1px); background-size: 34px 34px; }
-.status-dot { width: .45rem; height: .45rem; border-radius: 999px; background: hsl(var(--bronze)); }
-.status-dot[data-status="reserved"] { background: hsl(var(--stone) / .35); }
-.status-dot[data-status="blocked"] { background: hsl(var(--destructive)); }
+.stirbei-site a,
+.stirbei-site button { -webkit-tap-highlight-color: transparent; }
+.stirbei-site :focus-visible {
+  outline: 2px solid hsl(var(--bronze));
+  outline-offset: 4px;
+}
+.stirbei-site header { box-shadow: 0 1px 0 hsl(218 25% 18% / .025); }
+.stirbei-site main > section:nth-of-type(even):not(#booking) {
+  scroll-margin-top: 5rem;
+}
+.stirbei-site .booking-field { border-radius: 2px; }
+.stirbei-site .booking-field:focus-visible { outline-offset: 2px; }
+.stirbei-site button:not(:disabled) { cursor: pointer; }
+.stirbei-site button:disabled { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

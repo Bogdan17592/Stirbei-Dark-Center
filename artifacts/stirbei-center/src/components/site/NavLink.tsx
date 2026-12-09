@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 
-export type NavKey = 'about' | 'spaces' | 'events' | 'booking' | 'faq' | 'gallery' | 'coworking' | 'contact';
+export type NavKey = 'about' | 'spaces' | 'events' | 'booking' | 'faq' | 'gallery' | 'contact';
 type NavItem = { key: NavKey; to: string; route: boolean };
 
 export const headerItems: NavItem[] = [
   { key: 'about', to: 'story', route: false },
   { key: 'gallery', to: '/gallery', route: true },
-  { key: 'coworking', to: '/coworking', route: true },
   { key: 'contact', to: '/contact', route: true },
 ];
 
@@ -18,7 +17,6 @@ export const navItems: NavItem[] = [
   { key: 'booking', to: '/contact#booking', route: true },
   { key: 'faq', to: 'faq', route: false },
   { key: 'gallery', to: '/gallery', route: true },
-  { key: 'coworking', to: '/coworking', route: true },
   { key: 'contact', to: '/contact', route: true },
 ];
 

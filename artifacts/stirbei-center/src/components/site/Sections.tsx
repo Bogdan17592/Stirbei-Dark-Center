@@ -225,8 +225,8 @@ export function Spaces() {
             </div>
           </div>
         </div>
-        <div className="mt-5 grid lg:grid-cols-[minmax(220px,.8fr)_minmax(0,2fr)] border border-stone/15 bg-background/35">
-          <div className="border-b lg:border-b-0 lg:border-r border-stone/15 p-5 md:p-7">
+        <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(220px,.8fr)_minmax(0,2fr)]">
+          <div className="border border-stone/15 bg-heraldic/25 p-5 md:p-7">
             <p className="eyebrow">{t.layouts.capacityLabel}</p>
             <div className="mt-4 flex items-end justify-between gap-4">
               <p key={selectedLayout} className="fadein font-serif text-2xl md:text-3xl font-light">{t.layouts.items[selectedLayout]}</p>
@@ -236,13 +236,13 @@ export function Spaces() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-stone/10" role="group" aria-label={t.layouts.hint}>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t.layouts.hint}>
             {layouts.map((layout) => (
               <button key={layout.k} type="button" aria-pressed={selectedLayout === layout.k} onClick={() => setSelectedLayout(layout.k)}
                 data-testid={`button-layout-${layout.k}`}
-                className={`flex min-h-[76px] items-center justify-between gap-2 bg-card px-4 py-3 text-left transition-colors ${selectedLayout === layout.k ? 'text-bronze' : 'text-stone/75 hover:text-stone'}`}>
-                <span className="font-serif text-lg md:text-xl font-light leading-tight">{t.layouts.items[layout.k]}</span>
-                <span className="font-mono text-xs text-stone/60">{layout.n}</span>
+                className={`flex min-h-[84px] flex-col items-start justify-between gap-3 border p-4 text-left transition-all ${selectedLayout === layout.k ? 'border-bronze bg-heraldic/60 text-bronze' : 'border-stone/15 bg-card text-stone/75 hover:border-bronze/50 hover:text-stone'}`}>
+                <span className="font-mono text-[10px] tracking-wide text-stone/55">{layout.n} {t.layouts.people}</span>
+                <span className="font-serif text-lg font-light leading-tight md:text-xl">{t.layouts.items[layout.k]}</span>
               </button>
             ))}
           </div>

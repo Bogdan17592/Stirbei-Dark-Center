@@ -72,7 +72,7 @@ export function Header() {
           <nav className="flex-1 flex flex-col justify-center gap-2">
             {headerItems.map((item, i) => (
               <NavLink key={item.key} item={item} onClick={() => setOpen(false)} style={{ ['--d' as string]: `${i * 50}ms` }} testId={`link-mobile-${item.key}`}
-                className={`rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors ${i === 1 ? 'mt-4 pt-4 border-t border-stone/10' : ''}`}
+                className="rise font-serif text-4xl sm:text-5xl leading-tight hover:text-bronze hover:italic transition-colors"
                 activeClassName="text-bronze italic">
                 <span className="font-mono text-xs text-bronze align-top mr-3">0{i + 1}</span>{t.nav[item.key]}
               </NavLink>

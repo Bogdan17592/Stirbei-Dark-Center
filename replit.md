@@ -39,9 +39,11 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-- Site modern, temă dark, efecte pe elemente, puțin text și secțiuni de interes.
+- Site modern, temă light, efecte discrete pe elemente, puțin text și secțiuni de interes.
 - Limba poate fi schimbată între română și engleză.
+- În header, păstrează doar linkul „Despre noi” către o secțiune de pe homepage și linkurile paginilor Galerie și Contact; nu adăuga linkuri către alte secțiuni și nu folosi o linie de separare în meniul mobil.
 - User permitted reuse of images from the old official website, https://stirbeicenter.ro/.
+- Co-workingul a fost scos din paginile publice. Păstrează API-ul, înregistrările și configurarea Stripe; nu șterge datele de rezervare.
 
 ## Gotchas
 

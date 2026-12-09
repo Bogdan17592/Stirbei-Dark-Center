@@ -3,11 +3,23 @@ name: Știrbei Center visual direction
 description: Design preferences the user gave for the venue website.
 ---
 
-The user wants the Știrbei Center website to be dark, modern, bilingual in Romanian and English, and rich in photography. Avoid oversized text bands, sections that feel empty, and table-style visualizations for room layouts.
+The user wants the Știrbei Center website to be modern, light, bilingual in Romanian and English, and rich in photography. Avoid oversized text bands, sections that feel empty, and table-style visualizations for room layouts.
 
-**Why:** The user explicitly said these elements made the site feel wrong.
+**Why:** The user explicitly requested a light theme and previously said oversized text, empty sections, and table-style room layouts made the site feel wrong.
 
-**How to apply:** Keep section spacing compact, use visible venue photography to support key areas, and present room configurations in a photo-led way rather than a table or seating diagram.
+**How to apply:** Keep section spacing compact, use visible venue photography to support key areas, and present room configurations as clear individual choices rather than a table or seating diagram.
+
+The header should link to the About section, Gallery, and Contact only; the mobile menu should not add a divider after About.
+
+**Why:** The user explicitly asked to keep home-section links out of the header and remove the divider.
+
+**How to apply:** Do not add navigation links for Spaces, Events, Reservations, FAQ, or other home sections to the header.
+
+The co-working service is no longer part of the public website. Its API, stored booking records, and Stripe configuration remain preserved.
+
+**Why:** The user asked to remove co-working from the site and the implementation kept its underlying records and integration intact.
+
+**How to apply:** Do not restore public co-working pages or booking links unless the user asks; do not delete the retained backend or booking data as part of front-end work.
 
 The user wants the page structure to take inspiration from diwork.ro while being adapted to Știrbei Center and feeling more modern.
 
