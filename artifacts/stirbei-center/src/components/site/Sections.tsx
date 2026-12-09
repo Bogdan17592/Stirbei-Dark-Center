@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, ChevronDown, CalendarDays, MessageCircle, FileText } from 'lucide-react';
 import { useLang } from '@/lib/i18n';
 import { img } from './Header';
@@ -16,73 +16,11 @@ export function SectionHead({ eyebrow, h }: { eyebrow: string; h: string }) {
 
 export function Story() {
   const { t } = useLang();
-  const sectionRef = useRef<HTMLElement>(null);
-  const copySlotRef = useRef<HTMLDivElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const slot = copySlotRef.current;
-    const copy = copyRef.current;
-    if (!section || !slot || !copy) return;
-
-    const topOffset = 128;
-    const sectionPaddingBottom = 112;
-    let frame = 0;
-
-    const release = () => {
-      copy.style.position = '';
-      copy.style.top = '';
-      copy.style.left = '';
-      copy.style.width = '';
-      copy.style.zIndex = '';
-      slot.style.minHeight = '';
-    };
-
-    const updatePin = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (window.innerWidth < 768) {
-          release();
-          return;
-        }
-
-        const sectionRect = section.getBoundingClientRect();
-        const copyHeight = copy.getBoundingClientRect().height;
-        const slotRect = slot.getBoundingClientRect();
-        const shouldPin = sectionRect.top <= 0
-          && sectionRect.bottom > sectionPaddingBottom;
-
-        if (!shouldPin) {
-          release();
-          return;
-        }
-
-        slot.style.minHeight = `${copyHeight}px`;
-        copy.style.position = 'fixed';
-        copy.style.top = `${topOffset}px`;
-        copy.style.left = `${slotRect.left}px`;
-        copy.style.width = `${slotRect.width}px`;
-        copy.style.zIndex = '20';
-      });
-    };
-
-    updatePin();
-    window.addEventListener('scroll', updatePin, { passive: true });
-    window.addEventListener('resize', updatePin);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updatePin);
-      window.removeEventListener('resize', updatePin);
-      release();
-    };
-  }, [t.story.h, t.story.p]);
-
   return (
-    <section ref={sectionRef} id="story" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
+    <section id="story" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
       <div className="grid md:grid-cols-12 gap-10 md:gap-6 items-start">
-        <div ref={copySlotRef} className="md:col-span-5">
-          <div ref={copyRef} className="story-copy">
+        <div className="md:col-span-5">
+          <div className="story-copy">
             <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
             <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
           </div>
