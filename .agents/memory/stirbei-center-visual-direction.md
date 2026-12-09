@@ -15,6 +15,12 @@ The header should link to the About section, Gallery, and Contact only; the mobi
 
 **How to apply:** Do not add navigation links for Spaces, Events, Reservations, FAQ, or other home sections to the header.
 
+In the Story section, keep the left text pinned while the right-side photo scrolls; do not animate the text on scroll.
+
+**Why:** The user asked for the text to remain in place instead of shifting as the page scrolls.
+
+**How to apply:** Keep the text column sticky on desktop and disable reveal transforms inside that column.
+
 The co-working service is no longer part of the public website. Its API, stored booking records, and Stripe configuration remain preserved.
 
 **Why:** The user asked to remove co-working from the site and the implementation kept its underlying records and integration intact.

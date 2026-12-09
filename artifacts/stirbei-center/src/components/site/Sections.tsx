@@ -19,13 +19,13 @@ export function Story() {
   return (
     <section id="story" className="mx-auto max-w-[1400px] px-5 md:px-10 py-20 md:py-28 scroll-mt-16">
       <div className="grid md:grid-cols-12 gap-10 md:gap-6 items-start">
-        <div className="md:col-span-5 md:sticky md:top-32">
+        <div className="story-copy md:col-span-5 md:sticky md:top-32 md:self-start">
           <SectionHead eyebrow={t.story.eyebrow} h={t.story.h} />
           <p className="reveal text-stone/70 text-lg font-light max-w-md" style={d(200)}>{t.story.p}</p>
         </div>
         <div className="md:col-span-7 md:col-start-6">
           <figure className="mask-reveal relative" style={d(200)}>
-            <img src={img('new-building.jpg')} alt={t.story.imageAlt} className="block w-full h-auto" />
+            <img src={img('exterior.jpg')} alt={t.story.imageAlt} className="block w-full h-auto" />
           </figure>
         </div>
       </div>
