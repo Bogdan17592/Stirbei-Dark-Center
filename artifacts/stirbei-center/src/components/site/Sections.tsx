@@ -190,7 +190,7 @@ export function Spaces() {
         <SectionHead eyebrow={t.spaces.eyebrow} h={t.spaces.h} />
         <div className="grid lg:grid-cols-12 gap-5">
           <figure className="reveal group relative lg:col-span-7 min-h-[360px] md:min-h-[520px] overflow-hidden border border-stone/15 bg-card">
-            <img src="https://www.stirbeicenter.ro/files/pages/img_2.jpg" alt={t.spaces.items[0].n} loading="eager"
+            <img src={img('conference-room.jpg')} alt={t.spaces.items[0].n} loading="eager"
               className="grade absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-[1.025] group-hover:[filter:none]" />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/15 to-transparent" />
             <figcaption className="absolute inset-x-0 bottom-0 p-5 md:p-7">
